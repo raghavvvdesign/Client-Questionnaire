@@ -977,6 +977,8 @@ function save() {
   clearTimeout(saveTimer);
   if (!connected || !model || !isDirty()) return Promise.resolve();
   if (saving) return saving.then(() => save());
+  // Safety net: never let auto-save write a questionnaire with no questions over the Sheet
+  if (!rowsToSave().some((r) => r.type !== "intro" && r.type !== "section")) { setStatus("Not saved: add a question", true, true); return Promise.resolve(); }
   const tab = current, snap = snapshot();
   saving = (async () => {
     setStatus("Saving…", true);
