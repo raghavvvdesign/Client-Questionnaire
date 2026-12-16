@@ -1,0 +1,265 @@
+{
+ "order": [
+  "default"
+ ],
+ "tabs": {
+  "default": [
+   [
+    "type",
+    "text",
+    "help",
+    "required",
+    "options",
+    "placeholder"
+   ],
+   [
+    "intro",
+    "Good to have you here. This helps me understand your brand properly before a single pixel gets pushed.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "First things first",
+    "Just so I know who I’m talking to.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Full Name",
+    "",
+    "yes",
+    "",
+    "Full name"
+   ],
+   [
+    "text",
+    "Brand name",
+    "",
+    "yes",
+    "",
+    "What’s the brand called?"
+   ],
+   [
+    "email",
+    "Email",
+    "",
+    "yes",
+    "",
+    "you@yourbrand.com"
+   ],
+   [
+    "section",
+    "The basics",
+    "The story, and the moment your brand is in right now.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "Tell me the story behind your brand :)",
+    "What inspired you to build it, and how does it fit into your bigger vision as an entrepreneur?",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "What major problem or transition is your brand facing right now?",
+    "e.g. launching a completely new brand from scratch, a current design that feels outdated next to your premium price point, or expanding into international markets.",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Three words that represent your brand",
+    "",
+    "yes",
+    "",
+    "e.g. bold, warm, honest"
+   ],
+   [
+    "textarea",
+    "What makes your brand different from others in your space?",
+    "What do you believe is your biggest point of difference?",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Customers & competitors",
+    "Who you’re for, and who you’re up against.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "Who is your brand primarily for?",
+    "Describe the kind of people you want to attract.",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Are you competing with local brands, or targeting a global audience?",
+    "Any customer groups you’d like to reach in the future?",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "Do you have competitors? If yes, how do you differ from them? 🤔",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "How would you position your brand on pricing and quality?",
+    "What price range do you have in mind for your products?",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Brand personality",
+    "If your brand walked into a room.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "If your brand were a person, how would you describe their personality? 😁",
+    "Think about their character, attitude and style.",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Visual identity",
+    "Colours, feelings, references. The fun part.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "What do you want the logo to achieve?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Is there a particular range of colours you’d like to use?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Any colours you’d prefer NOT to have?",
+    "",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "What message or emotion should the visual identity portray?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "List 3 to 5 adjectives that capture the vibe you want your brand to project",
+    "e.g. minimalist, bold, editorial, timeless, vibrant, corporate, avant-garde, futuristic",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Does your logo have a tagline? If yes, please mention it here.",
+    "",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "radio",
+    "Should the tagline appear with your logo across all of your branding?",
+    "",
+    "yes",
+    "Yes | No",
+    ""
+   ],
+   [
+    "textarea",
+    "Share links to any design inspiration, Pinterest boards or references you admire",
+    "Drop anything that lines up with what you have in mind.",
+    "no",
+    "",
+    "Paste links here"
+   ],
+   [
+    "section",
+    "Photography",
+    "What the camera should never miss.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "Which areas or details of your brand matter most to showcase in photography?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Final thoughts",
+    "Almost done, promise.",
+    "",
+    "",
+    ""
+   ],
+   [
+    "textarea",
+    "Is there anything else you’d like me to know that’ll help me create a stronger identity for you? :)",
+    "Ideas, worries, half-formed thoughts. All of it helps.",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "text",
+    "Would you be open to introducing me to one or two founders in your network who might need branding or packaging design? :)",
+    "If someone could use my services, an intro would mean a lot. I’d also be happy to offer them a special rate on their first project as a thank you!",
+    "yes",
+    "",
+    ""
+   ]
+  ]
+ }
+}
