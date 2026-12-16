@@ -237,8 +237,8 @@
         <button data-act="renameTab">✎ Rename</button>
         <button data-act="makeDefault">★ Make default (link with no ?client)</button>
         <hr />
-        <button data-act="openSheet">▦ Open the Google Sheet</button>
-        <button data-act="changePw">🔑 Change password</button>
+        <button data-act="openHistory">↺ Version history</button>
+        <button data-act="changePw">🔑 Change GitHub key</button>
         <button data-act="logout">⎋ Log out on this device</button>
         <hr />
         <button data-act="deleteTab" class="danger">🗑 Delete this questionnaire</button>
@@ -272,9 +272,11 @@
 /* ============================================================
    SETTINGS
    ============================================================ */
-// Web app URL of the Apps Script attached to the Google Sheet (Deploy > Web app)
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeMYgwko0B4Rjxs_2Zv_xzUw2s4y5BesxTPeKh2EuiqA-ovSYT_Qi1ik9fqLJOuMoR/exec";
-const SHEET_ID = "1nF_TmCeHYmVpoIjQx9jcbstUJNwkKVl5_O0bGKTnVF4";
+// Questionnaires live in one JSON file on the repo's "data" branch. Every save is a commit,
+// so every version is kept: github.com/<repo>/commits/data
+const REPO = "raghavvvdesign/Client-Questionnaire";
+const DATA_BRANCH = "data";
+const DATA_FILE = "questionnaires.json";
 const SITE_URL = new URL("./", location.href).href;
 
 /* ============================================================
@@ -399,8 +401,8 @@ let current = null;
 let model = null;
 let savedSnapshot = "";
 let undoStack = [], redoStack = [];
-let password = localStorage.getItem("cq-admin") || "";
-const connected = !!SCRIPT_URL;
+let token = localStorage.getItem("cq-gh") || "";
+const connected = true;
 
 /* ---------- Sheet rows <-> builder model ---------- */
 function rowsToModel(rows) {
@@ -455,28 +457,106 @@ const snapshot = () => JSON.stringify(modelToRows(model));
 /* ============================================================
    API
    ============================================================ */
+/* Same actions the old Sheet script had, now on top of the GitHub file */
+const GH_URL = `https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`;
+let store = null, storeSha = null, writeQueue = Promise.resolve();
+const toB64 = (str) => { const b = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
+const fromB64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+const ghHeaders = () => ({ Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` });
+
+async function loadStore() {
+  const res = await fetch(`${GH_URL}?ref=${DATA_BRANCH}&_=${Date.now()}`, { headers: ghHeaders(), cache: "no-store" });
+  if (res.status === 401) { await askToken("That GitHub key didn’t work (it may have expired). Paste a new one."); return loadStore(); }
+  if (!res.ok) throw new Error("GitHub said " + res.status);
+  const j = await res.json();
+  store = JSON.parse(fromB64(j.content));
+  storeSha = j.sha;
+}
+
+// Change the file: mutate() edits a copy, then it's committed. Retries once if the file moved on.
+function writeStore(message, mutate) {
+  const run = async () => {
+    for (let attempt = 0; ; attempt++) {
+      const next = JSON.parse(JSON.stringify(store));
+      const out = mutate(next);
+      if (out && out.ok === false) return out;
+      const res = await fetch(GH_URL, {
+        method: "PUT", headers: { ...ghHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ message, branch: DATA_BRANCH, sha: storeSha, content: toB64(JSON.stringify(next, null, 1) + "\n") }),
+      });
+      if (res.status === 401) { await askToken("That GitHub key didn’t work (it may have expired). Paste a new one."); continue; }
+      if ((res.status === 409 || res.status === 422) && attempt < 2) { await loadStore(); continue; }
+      if (!res.ok) { let m = ""; try { m = (await res.json()).message; } catch {} return { ok: false, error: m || "GitHub said " + res.status }; }
+      storeSha = (await res.json()).content.sha;
+      store = next;
+      return { ok: true, ...(out || {}) };
+    }
+  };
+  const p = writeQueue.then(run, run);
+  writeQueue = p.catch(() => {});
+  return p;
+}
+
+const toGrid = (rows) => [HEADERS, ...rows.map((r) => HEADERS.map((h) => (r[h] == null ? "" : String(r[h]))))];
+const clean = slug;
+
 async function apiGet(params) {
-  const res = await fetch(`${SCRIPT_URL}?${new URLSearchParams(params)}`, { cache: "no-store" });
-  return res.json();
-}
-async function apiPost(body) {
-  const res = await fetch(SCRIPT_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ ...body, password }),
-  });
-  const json = await res.json();
-  if (json.badPassword) {
-    password = ""; localStorage.removeItem("cq-admin");
-    await askPassword("That password didn’t work. Try again.");
-    return apiPost(body);
+  if (!store) await loadStore();
+  if (params.action === "list") return { ok: true, tabs: [...store.order], hasPassword: true };
+  if (params.action === "get") {
+    const rows = store.tabs[params.tab];
+    return rows ? { ok: true, rows: JSON.parse(JSON.stringify(rows)) } : { ok: false, error: "That questionnaire doesn’t exist" };
   }
-  return json;
+  return { ok: false, error: "Unknown action" };
 }
-async function readViaSheet(tab) {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1${tab ? `&sheet=${encodeURIComponent(tab)}` : ""}&_=${Date.now()}`;
-  const text = await (await fetch(url, { cache: "no-store" })).text();
-  return parseCSV(text);
+
+async function apiPost(body) {
+  try {
+    if (!store) await loadStore();
+    const { action, tab } = body;
+    const missing = { ok: false, error: "That questionnaire doesn’t exist" };
+    switch (action) {
+      case "save":
+        return writeStore(`Save ${tab}`, (d) => { if (!d.tabs[tab]) return missing; d.tabs[tab] = toGrid(body.rows || []); });
+      case "create": {
+        const name = clean(tab);
+        if (!name) return { ok: false, error: "Give it a name" };
+        return writeStore(`Create ${name}`, (d) => {
+          if (d.tabs[name]) return { ok: false, error: "That name is taken" };
+          d.tabs[name] = body.from && d.tabs[body.from] ? JSON.parse(JSON.stringify(d.tabs[body.from])) : toGrid(body.rows || []);
+          d.order.push(name);
+          return { tab: name };
+        });
+      }
+      case "rename": {
+        const name = clean(body.newName);
+        if (!name) return { ok: false, error: "Give it a name" };
+        return writeStore(`Rename ${tab} to ${name}`, (d) => {
+          if (!d.tabs[tab]) return missing;
+          if (name === tab) return { tab: name };
+          if (d.tabs[name]) return { ok: false, error: "That name is taken" };
+          d.tabs[name] = d.tabs[tab]; delete d.tabs[tab];
+          d.order[d.order.indexOf(tab)] = name;
+          return { tab: name };
+        });
+      }
+      case "delete":
+        return writeStore(`Delete ${tab}`, (d) => {
+          if (!d.tabs[tab]) return missing;
+          if (d.order.length < 2) return { ok: false, error: "You need at least one questionnaire" };
+          if (d.order[0] === tab) return { ok: false, error: "Make another one the default before deleting this" };
+          delete d.tabs[tab]; d.order = d.order.filter((t) => t !== tab);
+        });
+      case "makedefault":
+        return writeStore(`Make ${tab} the default`, (d) => {
+          if (!d.tabs[tab]) return missing;
+          d.order = [tab, ...d.order.filter((t) => t !== tab)];
+        });
+    }
+    return { ok: false, error: "Unknown action" };
+  } catch (err) {
+    return { ok: false, error: err.message || "Couldn’t reach GitHub" };
+  }
 }
 function parseCSV(text) {
   const rows = []; let row = [], cell = "", qd = false;
@@ -529,24 +609,26 @@ function ask({ title, text = "", fields = [], ok = "OK", danger = false, cancel 
   });
 }
 
-async function askPassword(msg) {
+const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+  name: "Questionnaire builder", description: "Lets builder.html save questionnaires", target_name: REPO.split("/")[0], expires_in: "none", contents: "write",
+});
+async function askToken(msg) {
+  let note = msg || "";
   while (true) {
-    const r = await ask({ title: "Builder login", text: msg || "Enter your builder password to edit questionnaires.", fields: [{ name: "pw", label: "Password", type: "password" }], ok: "Log in", cancel: false, locked: true });
-    password = r.pw;
-    const check = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "check", password }) }).then((x) => x.json());
-    if (check.ok) { localStorage.setItem("cq-admin", password); return; }
-    msg = "That password didn’t work. Try again.";
-  }
-}
-
-async function setupPassword() {
-  let msg = "First time here. Pick a password for the builder. Anyone with it can edit your questionnaires, so keep it to yourself.";
-  while (true) {
-    const r = await ask({ title: "Pick a password", text: msg, fields: [{ name: "a", label: "Password (6+ characters)", type: "password" }, { name: "b", label: "Type it again", type: "password" }], ok: "Set password", cancel: false, locked: true });
-    if (r.a !== r.b) { msg = "Those didn’t match. Try again."; continue; }
-    const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "setPassword", newPassword: r.a }) }).then((x) => x.json());
-    if (res.ok) { password = r.a; localStorage.setItem("cq-admin", password); toast("Password set. You’re in."); return; }
-    msg = res.error;
+    const r = await ask({
+      title: "Builder login",
+      text: `${note ? `<b>${esc(note)}</b><br><br>` : ""}The builder saves your questionnaires to your GitHub repo, so it needs a GitHub key once per device.<br><br>
+        1. <a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a key on GitHub</a> (the details are filled in for you).<br>
+        2. Under <i>Repository access</i>, pick <i>Only select repositories</i> → <b>Client-Questionnaire</b>.<br>
+        3. Click <i>Generate token</i>, copy it and paste it below.`,
+      fields: [{ name: "t", label: "GitHub key", type: "password", ph: "github_pat_…" }], ok: "Log in", cancel: false, locked: true,
+    });
+    const t = (r.t || "").trim();
+    if (!t) { note = "Paste the key first."; continue; }
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
+    const j = res && res.ok ? await res.json() : null;
+    if (j?.permissions?.push) { token = t; localStorage.setItem("cq-gh", t); return; }
+    note = !res ? "Couldn’t reach GitHub. Check your connection." : j ? "That key can only read. Give it Contents: Read and write." : "That key didn’t work, or it doesn’t include the Client-Questionnaire repo.";
   }
 }
 
@@ -554,16 +636,8 @@ async function setupPassword() {
    LOADING
    ============================================================ */
 async function boot() {
-  if (!connected) {
-    const rows = await readViaSheet("");
-    tabs = ["(read only)"]; current = tabs[0];
-    loadModel(rowsToModel(rows));
-    renderTabs();
-    return;
-  }
+  if (!token) await askToken();
   const list = await apiGet({ action: "list" });
-  if (!list.hasPassword) await setupPassword();
-  else if (!password) await askPassword();
   tabs = list.tabs;
   const want = new URLSearchParams(location.search).get("tab");
   await openTab(tabs.includes(want) ? want : tabs[0]);
@@ -822,9 +896,9 @@ document.addEventListener("click", async (e) => {
     case "makeDefault": return makeDefault();
     case "clientLink": return clientLink();
     case "openLive": return window.open(liveLink(), "_blank");
-    case "openSheet": return window.open(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`, "_blank");
+    case "openHistory": return window.open(`https://github.com/${REPO}/commits/${DATA_BRANCH}`, "_blank");
     case "changePw": return changePassword();
-    case "logout": localStorage.removeItem("cq-admin"); password = ""; toast("Logged out on this device"); setTimeout(() => location.reload(), 900); return;
+    case "logout": localStorage.removeItem("cq-gh"); token = ""; toast("Logged out on this device"); setTimeout(() => location.reload(), 900); return;
     case "pvDesktop": $("#preview").classList.remove("phone"); $("#pvD").classList.add("on"); $("#pvP").classList.remove("on"); return;
     case "pvPhone": $("#preview").classList.add("phone"); $("#pvP").classList.add("on"); $("#pvD").classList.remove("on"); return;
     case "openPreview": document.body.classList.add("show-preview"); schedulePreview(0); return;
@@ -956,7 +1030,7 @@ function sendPreview() {
 /* ============================================================
    AUTO-SAVE
    ============================================================ */
-/* Auto-save: every change goes to the Sheet a moment after you stop editing. */
+/* Auto-save: every change is saved a moment after you stop editing. */
 let saveTimer = null, saving = null, saveError = "";
 function scheduleSave(delay = saveError ? 5000 : 1200) {
   if (!connected || saving) return;
@@ -977,7 +1051,7 @@ function save() {
   clearTimeout(saveTimer);
   if (!connected || !model || !isDirty()) return Promise.resolve();
   if (saving) return saving.then(() => save());
-  // Safety net: never let auto-save write a questionnaire with no questions over the Sheet
+  // Safety net: never let auto-save write a questionnaire with no questions
   if (!rowsToSave().some((r) => r.type !== "intro" && r.type !== "section")) { setStatus("Not saved: add a question", true, true); return Promise.resolve(); }
   const tab = current, snap = snapshot();
   saving = (async () => {
@@ -1006,7 +1080,7 @@ async function guardUnsaved() {
   if (!connected || !isDirty() && !saving) return true;
   setStatus("Saving…", true);
   if (await flushSave()) return true;
-  return !!(await ask({ title: "Couldn’t save", text: "Your latest changes didn’t reach the Sheet. Leave them anyway?", ok: "Discard changes", danger: true }));
+  return !!(await ask({ title: "Couldn’t save", text: "Your latest changes didn’t save. Leave them anyway?", ok: "Discard changes", danger: true }));
 }
 
 $("#tabSel").addEventListener("change", async (e) => {
@@ -1016,7 +1090,6 @@ $("#tabSel").addEventListener("change", async (e) => {
 });
 
 async function newTab(dup = false) {
-  if (!connected) return toast("Connect the builder to your Sheet first", true);
   if (!(await guardUnsaved())) return;
   const fields = [{ name: "name", label: "Name (e.g. the client’s brand)", ph: "velyx", note: "Link: …/?client=…", slug: true }];
   if (!dup) fields.push({ name: "start", type: "radio", options: [
@@ -1051,7 +1124,7 @@ async function renameTab() {
 async function deleteTab() {
   if (!connected) return;
   if (current === tabs[0]) return toast("This is your default. Make another one the default first.", true);
-  const r = await ask({ title: "Delete it?", text: `“${esc(current)}” gets deleted from your Sheet for good. Any link pointing to it will show your default questionnaire instead.`, ok: "Delete for good", danger: true });
+  const r = await ask({ title: "Delete it?", text: `“${esc(current)}” gets deleted. You can still find it later under Version history. Any link pointing to it will show your default questionnaire instead.`, ok: "Delete for good", danger: true });
   if (!r) return;
   clearTimeout(saveTimer); if (saving) await saving;
   const res = await apiPost({ action: "delete", tab: current });
@@ -1073,14 +1146,9 @@ async function makeDefault() {
 }
 
 async function changePassword() {
-  if (!connected) return;
-  const r = await ask({ title: "New password", fields: [{ name: "a", label: "New password (6+ characters)", type: "password" }, { name: "b", label: "Type it again", type: "password" }], ok: "Change" });
-  if (!r) return;
-  if (r.a !== r.b) return toast("Those didn’t match", true);
-  const res = await apiPost({ action: "changepassword", newPassword: r.a });
-  if (!res.ok) return toast(res.error, true);
-  password = r.a; localStorage.setItem("cq-admin", password);
-  toast("Password changed");
+  await flushSave();
+  await askToken();
+  toast("GitHub key updated");
 }
 
 /* ---------- Client links ---------- */

@@ -229,22 +229,19 @@
    SETTINGS
    ============================================================ */
 
-// Questions live in this Google Sheet. Edit the Sheet, refresh the site, done.
-const SHEET_ID = "1nF_TmCeHYmVpoIjQx9jcbstUJNwkKVl5_O0bGKTnVF4";
+// Questions live in questionnaires.json on the repo's "data" branch. Edit them in builder.html.
+const REPO = "raghavvvdesign/Client-Questionnaire";
+const DATA_BRANCH = "data";
+const DATA_FILE = "questionnaires.json";
 
 // Free key from https://web3forms.com (enter your email, they send it). Answers land in that inbox.
 const WEB3FORMS_ACCESS_KEY = "16cadc26-8157-4cfd-90c0-6bb82431b00d";
 
 /* ============================================================
-   HOW THE SHEET WORKS
-   Columns: type | text | help | required | options | placeholder
-   type = intro      -> the italic line on the cover. {name} and {brand} get swapped in from the link.
-   type = section    -> starts a new card. text = title, help = the italic line under it.
-   type = text / email / textarea / radio -> a question.
-   required = yes / no.  options (radio only) = Yes | No
-   One tab per client: duplicate the first tab, rename it (e.g. velyx),
-   then send  yoursite/?client=velyx&name=Teo&brand=VELYX
-   No ?client in the link = the first tab.
+   HOW THE DATA WORKS
+   questionnaires.json = { order: [names, default first], tabs: { name: rows } }
+   rows[0] = type | text | help | required | options | placeholder, then one row per item.
+   ?client=velyx shows that questionnaire; no ?client (or an unknown one) shows the default.
    ============================================================ */
 
 const $ = (s) => document.querySelector(s);
@@ -254,26 +251,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const pad = (n) => String(n).padStart(2, "0");
 const form = $("#questionnaire");
 const btn = $("#submitBtn");
-
-/* ---------- Tiny CSV parser (handles quotes, commas and line breaks inside cells) ---------- */
-function parseCSV(text) {
-  const rows = []; let row = [], cell = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') q = false;
-      else cell += c;
-    } else if (c === '"') q = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
 
 /* ---------- Field types (write any of these words in the "type" column) ---------- */
 const TYPES = {
@@ -293,10 +270,11 @@ const TYPES = {
 const kindOf = (t) => Object.keys(TYPES).find((k) => TYPES[k].includes(t)) || "short";
 const isOther = (o) => /^other\b/i.test(o);
 
-/* ---------- Turn sheet rows into sections ---------- */
+/* ---------- Turn rows into sections ---------- */
 function rowsToConfig(rows) {
-  const head = rows.shift().map((h) => h.trim().toLowerCase());
-  const col = (r, k) => (r[head.indexOf(k)] ?? "").trim();
+  rows = rows.slice();
+  const head = rows.shift().map((h) => String(h).trim().toLowerCase());
+  const col = (r, k) => String(r[head.indexOf(k)] ?? "").trim();
   const cfg = { intro: "", sections: [] };
   const seen = {};
   for (const r of rows) {
@@ -317,16 +295,24 @@ function rowsToConfig(rows) {
       ph: col(r, "placeholder"),
     });
   }
-  if (!cfg.sections.some((s) => s.qs.length)) throw new Error("No questions found in the sheet");
+  if (!cfg.sections.some((s) => s.qs.length)) throw new Error("No questions found");
   return cfg;
 }
 
 async function loadConfig() {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1`
-    + (P.client ? `&sheet=${encodeURIComponent(P.client)}` : "") + `&_=${Date.now()}`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("Sheet returned " + res.status);
-  return rowsToConfig(parseCSV(await res.text()));
+  // GitHub's API has no cache delay; raw.githubusercontent.com is the backup if it's busy
+  const sources = [
+    [`https://api.github.com/repos/${REPO}/contents/${DATA_FILE}?ref=${DATA_BRANCH}&_=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" }],
+    [`https://raw.githubusercontent.com/${REPO}/${DATA_BRANCH}/${DATA_FILE}?_=${Date.now()}`, { cache: "no-store" }],
+  ];
+  let data = null, lastErr;
+  for (const [url, opts] of sources) {
+    try { const res = await fetch(url, opts); if (!res.ok) throw new Error("Questions returned " + res.status); data = await res.json(); break; }
+    catch (err) { lastErr = err; }
+  }
+  if (!data) throw lastErr;
+  const tab = P.client && data.tabs[P.client] ? P.client : data.order[0];
+  return rowsToConfig(data.tabs[tab]);
 }
 
 /* ---------- Render ---------- */

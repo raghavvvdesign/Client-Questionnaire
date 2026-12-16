@@ -1,19 +1,18 @@
 # Brand Questionnaire
 
-**Edit questionnaires visually:** open `/builder.html` on the live site (e.g. `https://raghavprenaur-hash.github.io/Client-Questionnaire/builder.html`).
-Add, rename, reorder and delete sections and questions, pick field types from a dropdown, toggle required, drop in section templates, make one questionnaire per client and copy their link.
-Saving writes straight into the Google Sheet, so the form updates right away.
+**Edit questionnaires visually:** open [`/builder.html`](https://raghavvvdesign.github.io/Client-Questionnaire/builder.html).
+Add, rename, reorder and delete sections and questions, pick field types, toggle required, drop in section templates, make one questionnaire per client and copy their link.
+Changes save on their own a moment after you stop editing.
 
-The builder talks to the Sheet through a small Google Apps Script (`apps-script/Code.gs`), attached to the Sheet and deployed as a web app.
-Its URL goes in `builder.html` as `SCRIPT_URL`. Forgot the builder password? In the Apps Script editor, run `resetPassword`, then pick a new one in the builder.
+## Where the questions live
 
-Live site: GitHub Pages. Questions: a Google Sheet. Edit the Sheet, refresh the site, done. No pushing.
+`questionnaires.json` on the **`data`** branch of this repo. No Google Sheet, no extra service.
+- The builder saves to it through the GitHub API. It asks for a GitHub key once per device (a fine-grained token with *Contents: Read and write* on this repo only); the key stays in that browser.
+- Every save is a commit, so every version is kept: [commits on `data`](https://github.com/raghavvvdesign/Client-Questionnaire/commits/data). To roll back, open an older commit's `questionnaires.json` and copy it back.
+- The form reads the same file, so changes show up for clients right away. Keeping it on its own branch means saving never rebuilds the website.
 
-## Editing questions
-
-Sheet: https://docs.google.com/spreadsheets/d/1nF_TmCeHYmVpoIjQx9jcbstUJNwkKVl5_O0bGKTnVF4/edit
-
-Columns: `type | text | help | required | options | placeholder`. One row = one item.
+File shape: `{ "order": ["default", "velyx"], "tabs": { "default": [rows…] } }`. The first name in `order` is the default.
+Each questionnaire is a list of rows, the first being `type | text | help | required | options | placeholder`:
 
 | type (write any of these) | what the client sees | options column | placeholder column |
 |---|---|---|---|
@@ -35,12 +34,10 @@ Columns: `type | text | help | required | options | placeholder`. One row = one 
 
 ## A version per client
 
-1. In the Sheet, right click the first tab > Duplicate, rename it (e.g. `velyx`).
-2. Edit that tab’s questions.
-3. Send: `https://YOUR-SITE/?client=velyx&name=Teo&brand=VELYX`
+In the builder: **+ New**, name it (e.g. `velyx`), edit, then copy the client link:
+`https://raghavvvdesign.github.io/Client-Questionnaire/?client=velyx&name=Teo&brand=VELYX`
 
-No `?client=` in the link = the first tab. A tab name that doesn’t exist also falls back to the first tab.
-The Sheet must stay shared as “Anyone with the link can view”, or the site can’t read it.
+No `?client=` in the link, or a name that doesn’t exist, shows the default.
 
 ## Getting answers
 
