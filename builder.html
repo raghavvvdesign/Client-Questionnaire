@@ -42,11 +42,9 @@
   .ibtn[disabled] { opacity: .35; cursor: default; }
   .pbtn { border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 500; background: #1a1a1a; border: 1px solid #2a2a2a; color: var(--white); display: inline-flex; align-items: center; gap: 8px; transition: background .2s; white-space: nowrap; }
   .pbtn:hover { background: #2a2a2a; }
-  .save { background: var(--pink); border-color: var(--pink); }
-  .save:hover { background: #c95f86; }
-  .save[disabled] { background: #1a1a1a; border-color: #2a2a2a; color: rgba(255,255,255,.5); cursor: default; }
   .status { color: rgba(255,255,255,.55); min-width: 120px; text-align: right; }
   .status.dirty { color: var(--blush); }
+  .status.err { color: #ff8a8a; }
   .menu { position: relative; }
   .menu-list { position: absolute; right: 0; top: calc(100% + 8px); background: var(--white); color: var(--ink); border-radius: 16px; padding: 6px; min-width: 230px; box-shadow: 0 12px 40px rgba(0,0,0,.25); display: none; z-index: 60; }
   .menu.open .menu-list { display: block; }
@@ -202,12 +200,13 @@
     .bar .group { width: 100%; }
     .tabpick { flex: 1; min-width: 0; }
     .tabpick select { max-width: none; width: 100%; }
-    .bar .group:last-child .save { margin-left: auto; }
+    .bar .group:last-child .status { margin-left: auto; }
     .brand b { font-size: 26px; }
     .section-titles { order: 3; flex-basis: 100%; }
     .section-tools { margin-left: auto; padding-top: 4px; }
     .section-num { padding-top: 10px; }
-    .brand .mono, .status { display: none; }
+    .brand .mono { display: none; }
+    .status { min-width: 0; }
     .card { padding: 20px; border-radius: 20px; }
     .section-head { padding: 18px 18px 14px; flex-wrap: wrap; }
     .title-in { font-size: 34px; }
@@ -250,7 +249,6 @@
     <button class="ibtn" data-act="undo" id="undoBtn" title="Undo (Ctrl+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ibtn" data-act="redo" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <span class="status mono" id="status">Loading…</span>
-    <button class="pbtn save" data-act="save" id="saveBtn" disabled>Save</button>
   </div>
 </header>
 
@@ -817,7 +815,6 @@ document.addEventListener("click", async (e) => {
     case "delOpt": S[si].qs[qi].options.splice(Number(b.dataset.oi), 1); changed(); return;
     case "undo": return undo();
     case "redo": return redo();
-    case "save": return save();
     case "newTab": return newTab();
     case "dupTab": return newTab(true);
     case "renameTab": return renameTab();
@@ -920,7 +917,7 @@ function updateHistoryButtons() { $("#undoBtn").disabled = !undoStack.length; $(
 
 document.addEventListener("keydown", (e) => {
   const mod = e.metaKey || e.ctrlKey;
-  if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+  if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); flushSave(); }
   const inText = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && !["checkbox", "radio"].includes(document.activeElement.type);
   if (mod && e.key.toLowerCase() === "z" && !inText && !$("#modalWrap").classList.contains("open")) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   if (mod && e.key.toLowerCase() === "y" && !inText) { e.preventDefault(); redo(); }
@@ -928,14 +925,16 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- Status ---------- */
 const isDirty = () => model && snapshot() !== savedSnapshot;
-function setStatus(t, dirty = false) { const s = $("#status"); s.textContent = t; s.classList.toggle("dirty", dirty); }
+function setStatus(t, dirty = false, err = false) { const s = $("#status"); s.textContent = t; s.classList.toggle("dirty", dirty); s.classList.toggle("err", err); }
 function updateStatus() {
   updateHistoryButtons();
-  const d = isDirty();
-  $("#saveBtn").disabled = !d || !connected;
-  setStatus(!connected ? "Read only" : d ? "Unsaved changes" : "All saved", d);
+  if (!connected) return setStatus("Read only");
+  if (saving) return setStatus("Saving…", true);
+  if (isDirty()) { setStatus(saveError ? "Not saved, retrying…" : "Saving…", true, !!saveError); scheduleSave(); }
+  else setStatus(saveError ? "Couldn’t save" : "All changes saved", false, !!saveError);
 }
-window.addEventListener("beforeunload", (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { if (connected && (isDirty() || saving)) { flushSave(); e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
 
 /* ============================================================
    PREVIEW
@@ -955,50 +954,57 @@ function sendPreview() {
 }
 
 /* ============================================================
-   SAVE + VALIDATION
+   AUTO-SAVE
    ============================================================ */
-function problems() {
-  const out = [];
-  model.sections.forEach((s, si) => s.qs.forEach((it, qi) => {
-    if (!it.q.trim()) out.push({ si, qi, msg: "A question has no text" });
-    else if (hasOptions(it.kind) && it.options.filter((o) => o.trim()).length < 1) out.push({ si, qi, msg: `“${it.q}” needs at least one option` });
-  }));
-  if (!model.sections.some((s) => s.qs.length)) out.push({ msg: "Add at least one question" });
-  return out;
+/* Auto-save: every change goes to the Sheet a moment after you stop editing. */
+let saveTimer = null, saving = null, saveError = "";
+function scheduleSave(delay = saveError ? 5000 : 1200) {
+  if (!connected || saving) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, delay);
 }
-
-async function save() {
-  if (!connected) return toast("Saving is off until the builder is connected to your Sheet", true);
-  if (!isDirty()) return toast("Nothing new to save");
-  document.querySelectorAll(".q.bad").forEach((x) => x.classList.remove("bad"));
-  const bad = problems();
-  if (bad.length) {
-    bad.forEach((p) => p.qi != null && $(`.q[data-si="${p.si}"][data-qi="${p.qi}"]`)?.classList.add("bad"));
-    const first = bad.find((p) => p.qi != null);
-    if (first) { model.sections[first.si].collapsed = false; focusQ(first.si, first.qi); }
-    return toast(bad[0].msg + (bad.length > 1 ? ` (+${bad.length - 1} more)` : ""), true);
-  }
-  const btn = $("#saveBtn");
-  btn.disabled = true; setStatus("Saving…");
-  try {
-    const snap = snapshot();
-    const res = await apiPost({ action: "save", tab: current, rows: JSON.parse(snap) });
-    if (!res.ok) throw new Error(res.error);
-    savedSnapshot = snap;
-    updateStatus();
-    toast("Saved. It’s live on the form now ✦");
-  } catch (err) {
-    updateStatus();
-    toast("Couldn’t save: " + err.message, true);
-  }
+async function flushSave() {
+  clearTimeout(saveTimer);
+  if (saving) await saving;
+  if (connected && isDirty()) await save();
+  return !isDirty();
+}
+// What gets written: questions with no text yet are left out until they have some.
+function rowsToSave() {
+  return modelToRows({ ...model, sections: model.sections.map((s) => ({ ...s, qs: s.qs.filter((it) => it.q.trim()) })) });
+}
+function save() {
+  clearTimeout(saveTimer);
+  if (!connected || !model || !isDirty()) return Promise.resolve();
+  if (saving) return saving.then(() => save());
+  const tab = current, snap = snapshot();
+  saving = (async () => {
+    setStatus("Saving…", true);
+    try {
+      const res = await apiPost({ action: "save", tab, rows: rowsToSave() });
+      if (!res.ok) throw new Error(res.error);
+      if (tab === current) savedSnapshot = snap;
+      if (saveError) toast("Saved again. All good ✦");
+      saveError = "";
+    } catch (err) {
+      if (!saveError) toast("Couldn’t save: " + err.message + ". I’ll keep trying.", true);
+      saveError = err.message || "error";
+    } finally {
+      saving = null;
+      updateStatus();
+    }
+  })();
+  return saving;
 }
 
 /* ============================================================
    QUESTIONNAIRES (tabs)
    ============================================================ */
 async function guardUnsaved() {
-  if (!isDirty()) return true;
-  return !!(await ask({ title: "Unsaved changes", text: "You have changes that aren’t saved. Leave them?", ok: "Discard changes", danger: true }));
+  if (!connected || !isDirty() && !saving) return true;
+  setStatus("Saving…", true);
+  if (await flushSave()) return true;
+  return !!(await ask({ title: "Couldn’t save", text: "Your latest changes didn’t reach the Sheet. Leave them anyway?", ok: "Discard changes", danger: true }));
 }
 
 $("#tabSel").addEventListener("change", async (e) => {
@@ -1045,6 +1051,7 @@ async function deleteTab() {
   if (current === tabs[0]) return toast("This is your default. Make another one the default first.", true);
   const r = await ask({ title: "Delete it?", text: `“${esc(current)}” gets deleted from your Sheet for good. Any link pointing to it will show your default questionnaire instead.`, ok: "Delete for good", danger: true });
   if (!r) return;
+  clearTimeout(saveTimer); if (saving) await saving;
   const res = await apiPost({ action: "delete", tab: current });
   if (!res.ok) return toast(res.error, true);
   savedSnapshot = snapshot();
@@ -1126,7 +1133,7 @@ function pickTemplate() {
     undoStack.push(snap); redoStack = []; lastState = JSON.stringify(model);
     closeModal(); render(); updateStatus();
     const secs = document.querySelectorAll(".section"); secs[secs.length - 1].scrollIntoView({ behavior: "smooth", block: "start" });
-    toast(`“${t.title}” added. Save when you’re happy.`);
+    toast(`“${t.title}” added. It saves on its own.`);
   };
 }
 
