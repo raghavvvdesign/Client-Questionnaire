@@ -117,7 +117,7 @@
   /* ---------- Layout ---------- */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; }
   .editor { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .preview { position: sticky; top: 86px; height: calc(100vh - 110px); display: flex; flex-direction: column; background: var(--white); border-radius: 24px; overflow: hidden; }
+  .preview { position: sticky; top: 140px; height: calc(100vh - 164px); display: flex; flex-direction: column; background: var(--white); border-radius: 24px; overflow: hidden; }
   .preview-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--mist); gap: 8px; }
   .preview-head .seg { display: flex; background: var(--mist); border-radius: 999px; padding: 3px; }
   .preview-head .seg button { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; }
@@ -158,6 +158,11 @@
   .section.collapsed .questions, .section.collapsed .add-q { display: none; }
   .section.collapsed .section-head { border-bottom: 0; }
   .qcount { color: var(--muted); }
+  .section.is-hidden { background: #f7f7f7; }
+  .section.is-hidden .title-in, .section.is-hidden .lead-in, .section.is-hidden .questions { opacity: .45; }
+  .hidden-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--pink); padding-top: 4px; }
+  .hidden-tag svg { width: 14px; height: 14px; }
+  .tbtn.on { background: var(--blush); color: var(--ink); }
 
   .questions { display: flex; flex-direction: column; padding: 8px 16px; min-height: 24px; }
   .empty { padding: 20px 12px; color: var(--muted); font-size: 14px; }
@@ -457,6 +462,8 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const slug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 const ICON = {
   grip: '<svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.6M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
@@ -497,7 +504,7 @@ function rowsToModel(rows) {
     const text = col(r, "text");
     if (!type) continue;
     if (type === "intro") { m.intro = text; continue; }
-    if (type === "section") { m.sections.push({ title: text, lead: col(r, "help"), qs: [], collapsed: false }); continue; }
+    if (type === "section") { m.sections.push({ title: text, lead: col(r, "help"), qs: [], collapsed: false, hidden: /^hidden$/i.test(col(r, "required")) }); continue; }
     if (!m.sections.length) m.sections.push({ title: "Questions", lead: "", qs: [], collapsed: false });
     const kind = kindOf(type);
     const item = q(kind, text, {
@@ -521,7 +528,8 @@ function modelToRows(m) {
   const rows = [];
   if (m.intro.trim()) rows.push({ type: "intro", text: m.intro.trim() });
   for (const s of m.sections) {
-    rows.push({ type: "section", text: s.title.trim() || "Untitled section", help: s.lead.trim() });
+    // A hidden section stays in this form but clients don't see it ("hidden" in the required column)
+    rows.push({ type: "section", text: s.title.trim() || "Untitled section", help: s.lead.trim(), ...(s.hidden ? { required: "hidden" } : {}) });
     for (const it of s.qs) {
       const row = { type: T[it.kind].canon, text: it.q.trim(), help: it.help.trim(), required: it.req ? "yes" : "no", options: "", placeholder: "" };
       if (hasOptions(it.kind)) row.options = it.options.map((o) => o.trim()).filter(Boolean).join(" | ");
@@ -913,15 +921,17 @@ function render() {
 function sectionHTML(s, si) {
   const last = model.sections.length - 1;
   return `
-  <div class="card section ${s.collapsed ? "collapsed" : ""}" data-si="${si}">
+  <div class="card section ${s.collapsed ? "collapsed" : ""} ${s.hidden ? "is-hidden" : ""}" data-si="${si}">
     <div class="section-head">
       <span class="mono section-num">${pad(si)} / ${pad(last)}</span>
       <div class="section-titles">
         <input class="title-in" data-bind="sections.${si}.title" value="${esc(s.title)}" placeholder="Section title" />
         <input class="lead-in" data-bind="sections.${si}.lead" value="${esc(s.lead)}" placeholder="A little line under the title (optional)" />
+        ${s.hidden ? `<span class="mono hidden-tag">${ICON.eyeOff} Hidden from clients on this form</span>` : ""}
         ${s.collapsed ? `<span class="mono qcount">${s.qs.length} question${s.qs.length === 1 ? "" : "s"}</span>` : ""}
       </div>
       <div class="section-tools">
+        <button class="tbtn ${s.hidden ? "on" : ""}" data-act="hideSection" title="${s.hidden ? "Show this section to clients" : "Hide this section from clients (keeps it here)"}">${s.hidden ? ICON.eyeOff : ICON.eye}</button>
         <button class="tbtn" data-act="foldSection" title="${s.collapsed ? "Expand" : "Collapse"}">${ICON.fold}</button>
         <button class="tbtn" data-act="secUp" title="Move section up" ${si === 0 ? "disabled" : ""}>${ICON.up}</button>
         <button class="tbtn" data-act="secDown" title="Move section down" ${si === last ? "disabled" : ""}>${ICON.down}</button>
@@ -1087,6 +1097,7 @@ document.addEventListener("click", async (e) => {
     case "insertTag": { const ta = $('[data-bind="intro"]'); const pos = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, pos) + b.dataset.tag + ta.value.slice(ta.selectionEnd ?? pos); model.intro = ta.value; pushUndo(snap); updateStatus(); schedulePreview(); ta.focus(); return; }
     case "addSection": S.push({ title: "", lead: "", qs: [], collapsed: false }); changed(); focusLast(".title-in"); return;
     case "templates": return pickTemplate();
+    case "hideSection": S[si].hidden = !S[si].hidden; changed(); toast(S[si].hidden ? "Section hidden. Clients won’t see it on this form." : "Section visible again"); return;
     case "foldSection": S[si].collapsed = !S[si].collapsed; render(); return;
     case "secUp": if (si > 0) { [S[si - 1], S[si]] = [S[si], S[si - 1]]; changed(); } return;
     case "secDown": if (si < S.length - 1) { [S[si + 1], S[si]] = [S[si], S[si + 1]]; changed(); } return;
@@ -1280,7 +1291,7 @@ function save() {
   if (!connected || !model || !isDirty()) return Promise.resolve();
   if (saving) return saving.then(() => save());
   // Safety net: never let auto-save write a questionnaire with no questions
-  if (!rowsToSave().some((r) => r.type !== "intro" && r.type !== "section")) { setStatus("Not saved: add a question", true, true); return Promise.resolve(); }
+  if (!model.sections.some((sec) => !sec.hidden && sec.qs.some((it) => it.q.trim()))) { setStatus("Not saved: clients need at least one visible question", true, true); return Promise.resolve(); }
   const tab = current, snap = snapshot();
   saving = (async () => {
     setStatus("Saving…", true);

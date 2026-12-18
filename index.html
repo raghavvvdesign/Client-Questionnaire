@@ -279,12 +279,19 @@ function rowsToConfig(rows) {
   const col = (r, k) => String(r[head.indexOf(k)] ?? "").trim();
   const cfg = { intro: "", sections: [] };
   const seen = {};
+  let skipping = false;
   for (const r of rows) {
     const type = col(r, "type").toLowerCase().replace(/\s+/g, " ");
     const text = col(r, "text");
     if (!type || !text) continue;
     if (type === "intro") { cfg.intro = text; continue; }
-    if (type === "section") { cfg.sections.push({ title: text, lead: col(r, "help"), qs: [] }); continue; }
+    if (type === "section") {
+      // "hidden" in the required column hides the section and its questions on this form
+      skipping = /^hidden$/i.test(col(r, "required"));
+      if (!skipping) cfg.sections.push({ title: text, lead: col(r, "help"), qs: [] });
+      continue;
+    }
+    if (skipping) continue;
     if (!cfg.sections.length) cfg.sections.push({ title: "Questions", lead: "", qs: [] });
     seen[text] = (seen[text] || 0) + 1;
     cfg.sections.at(-1).qs.push({
