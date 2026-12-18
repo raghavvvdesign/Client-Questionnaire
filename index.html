@@ -233,6 +233,8 @@
 const REPO = "raghavvvdesign/Client-Questionnaire";
 const DATA_BRANCH = "data";
 const DATA_FILE = "questionnaires.json";
+// Responses are also saved here, so they show up in the builder's Responses tab
+const RESPONSES_API = "__API__";
 
 // Free key from https://web3forms.com (enter your email, they send it). Answers land in that inbox.
 const WEB3FORMS_ACCESS_KEY = "16cadc26-8157-4cfd-90c0-6bb82431b00d";
@@ -312,11 +314,13 @@ async function loadConfig() {
   }
   if (!data) throw lastErr;
   const tab = P.client && data.tabs[P.client] ? P.client : data.order[0];
+  FORM_NAME = tab;
   return rowsToConfig(data.tabs[tab]);
 }
 
 /* ---------- Render ---------- */
 let CONFIG = null;
+let FORM_NAME = "";
 let uid = 0;
 
 function fieldHTML(q) {
@@ -514,6 +518,18 @@ form.addEventListener("submit", async (e) => {
   const brand = Object.entries(data).find(([k]) => k.toLowerCase().includes("brand name"))?.[1] || P.brand;
   const email = form.querySelector(".field[data-kind=email] input")?.value;
 
+  // Ordered answers with their section, for the builder's Responses tab
+  const byKey = {};
+  form.querySelectorAll(".field").forEach((f) => { byKey[f.dataset.key] = data[f.dataset.key]; });
+  const answers = [];
+  (CONFIG?.sections || []).forEach((s) => s.qs.forEach((q) => { if (q.key in byKey) answers.push({ section: s.title, q: q.q, a: byKey[q.key] }); }));
+  const nameAns = Object.entries(data).find(([k]) => /\bname\b/i.test(k) && !/brand/i.test(k))?.[1];
+  const saveResponse = fetch(RESPONSES_API + "/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ form: FORM_NAME, name: nameAns && nameAns !== "(skipped)" ? nameAns : P.name || "", brand: brand && brand !== "(skipped)" ? brand : "", email: email || "", answers, botcheck: form.botcheck.checked }),
+  }).then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return true; });
+
   try {
     const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
@@ -527,12 +543,15 @@ form.addEventListener("submit", async (e) => {
         ...data,
       }),
     });
-    const json = await res.json();
-    if (!json.success) throw new Error(json.message);
+    const json = await res.json().catch(() => ({}));
+    // Either copy landing (inbox or Responses tab) counts as sent
+    const saved = await saveResponse.catch((err) => { console.error(err); return false; });
+    if (!json.success && !saved) throw new Error(json.message || "Not sent");
     document.body.classList.add("sent");
     window.scrollTo({ top: $(".form-section").offsetTop, behavior: "smooth" });
   } catch (err) {
     console.error(err);
+    if (await saveResponse.catch(() => false)) { document.body.classList.add("sent"); return; }
     btn.disabled = false;
     btn.classList.add("error");
     btn.textContent = "Something went wrong, try again";

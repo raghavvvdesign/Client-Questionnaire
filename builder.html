@@ -53,6 +53,67 @@
   .menu-list button.danger { color: #B3261E; }
   .menu-list hr { border: 0; height: 1px; background: var(--mist); margin: 6px 4px; }
 
+  /* ---------- Sub bar: All forms / Questions / Responses ---------- */
+  .subbar { position: sticky; top: 62px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: var(--white); border-bottom: 1px solid var(--faint); }
+  .subbar .sb-home { font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 999px; background: var(--mist); }
+  .subbar .sb-home:hover { background: var(--blush); }
+  .subbar .sb-name { font-family: var(--display); font-size: 24px; text-transform: uppercase; line-height: 1; }
+  .sb-tabs { display: flex; gap: 4px; margin: 0 auto; background: var(--mist); border-radius: 999px; padding: 4px; }
+  .sb-tabs button { padding: 8px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+  .sb-tabs button.on { background: var(--ink); color: var(--white); }
+  .sb-tabs .count { background: var(--pink); color: var(--white); border-radius: 999px; font-size: 11px; padding: 1px 7px; min-width: 20px; text-align: center; }
+  .sb-tabs .count:empty { display: none; }
+  .subbar .sb-spacer { width: 120px; }
+  .subbar.home-mode .sb-home, .subbar.home-mode .sb-tabs, .subbar.home-mode .sb-spacer { display: none; }
+  .subbar:not(.home-mode) .sb-name { display: none; }
+  [hidden] { display: none !important; }
+
+  /* ---------- All forms ---------- */
+  .page { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; display: flex; flex-direction: column; gap: 18px; }
+  .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .page-head h2 { font-family: var(--display); font-weight: 400; font-size: 56px; line-height: .9; text-transform: uppercase; }
+  .page-head h2 span { color: var(--pink); }
+  .page-head p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .fcard { background: var(--white); border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 200px; border: 1.5px solid transparent; transition: border-color .2s, transform .2s; }
+  .fcard:hover { border-color: var(--blush); }
+  .fcard .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fcard .top .mono { color: var(--pink); }
+  .fcard h3 { font-family: var(--display); font-weight: 400; font-size: 36px; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; cursor: pointer; }
+  .fcard .meta { color: var(--muted); font-size: 14px; }
+  .fcard .meta b { color: var(--ink); font-weight: 500; }
+  .fcard .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chipbtn { font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: 999px; background: var(--mist); white-space: nowrap; }
+  .chipbtn:hover { background: var(--blush); }
+  .chipbtn.dark { background: var(--ink); color: var(--white); }
+  .chipbtn.dark:hover { background: var(--pink); }
+  .chipbtn.danger { color: #B3261E; }
+  .fcard.new { align-items: center; justify-content: center; border: 1.5px dashed var(--blush); background: transparent; cursor: pointer; font-weight: 500; font-size: 16px; }
+  .fcard.new:hover { background: var(--white); }
+
+  /* ---------- Responses ---------- */
+  .resp-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .resp-list { display: flex; flex-direction: column; gap: 10px; }
+  .resp { background: var(--white); border-radius: 20px; overflow: hidden; }
+  .resp-head { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 16px; padding: 18px 22px; text-align: left; }
+  .resp-head:hover { background: #fafafa; }
+  .resp-head .who b { font-size: 17px; font-weight: 500; display: block; overflow-wrap: anywhere; }
+  .resp-head .who span { color: var(--muted); font-size: 14px; }
+  .resp-head .when { color: var(--muted); }
+  .resp-head .chev { width: 10px; height: 10px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform .2s; margin: 0 6px 4px; }
+  .resp.open .resp-head .chev { transform: rotate(-135deg); margin-bottom: -4px; }
+  .resp-body { display: none; padding: 4px 22px 22px; border-top: 1px solid var(--mist); }
+  .resp.open .resp-body { display: block; }
+  .resp-sec { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 18px 0 6px; }
+  .qa { padding: 12px 0; border-bottom: 1px solid var(--mist); }
+  .qa .q { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .qa .a { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .qa .a.skip { color: rgba(0,0,0,.3); font-style: italic; }
+  .resp-foot { display: flex; gap: 8px; justify-content: flex-end; padding-top: 16px; }
+  .empty { background: var(--white); border-radius: 24px; padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .empty b { font-family: var(--display); font-weight: 400; font-size: 40px; text-transform: uppercase; }
+  .empty p { color: var(--muted); max-width: 420px; line-height: 1.5; }
+
   /* ---------- Layout ---------- */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; }
   .editor { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -201,6 +262,14 @@
     .tabpick { flex: 1; min-width: 0; }
     .tabpick select { max-width: none; width: 100%; }
     .bar .group:last-child .status { margin-left: auto; }
+    .subbar { top: 0; position: relative; padding: 10px 12px; flex-wrap: wrap; }
+    .subbar .sb-spacer { display: none; }
+    .sb-tabs { margin: 0; flex: 1; justify-content: center; }
+    .page { padding: 20px 14px 48px; }
+    .page-head h2 { font-size: 44px; }
+    .resp-head { grid-template-columns: minmax(0,1fr) auto; padding: 16px; }
+    .resp-head .when { grid-column: 1; grid-row: 2; }
+    .resp-body { padding: 4px 16px 18px; }
     .brand b { font-size: 26px; }
     .section-titles { order: 3; flex-basis: 100%; }
     .section-tools { margin-left: auto; padding-top: 4px; }
@@ -233,7 +302,7 @@
         <button data-act="clientLink">🔗 Get client link</button>
         <button data-act="openLive">↗ Open live form</button>
         <hr />
-        <button data-act="dupTab">⧉ Duplicate this questionnaire</button>
+        <button data-act="dupTab">⧉ Make a copy</button>
         <button data-act="renameTab">✎ Rename</button>
         <button data-act="makeDefault">★ Make default (link with no ?client)</button>
         <hr />
@@ -252,7 +321,19 @@
   </div>
 </header>
 
-<main class="layout">
+<nav class="subbar" id="subbar">
+  <button class="sb-home" data-act="goHome">← All forms</button>
+  <span class="sb-name">All forms</span>
+  <div class="sb-tabs">
+    <button data-act="viewQuestions" id="vQ" class="on">Questions</button>
+    <button data-act="viewResponses" id="vR">Responses <span class="count" id="rCount"></span></button>
+  </div>
+  <span class="sb-spacer"></span>
+</nav>
+<section id="homeView" hidden></section>
+<section id="responsesView" hidden></section>
+
+<main class="layout" id="layoutView">
   <section class="editor" id="editor"><div class="loading mono">Loading your questionnaires…</div></section>
   <aside class="preview" id="preview">
     <div class="preview-head">
@@ -277,6 +358,8 @@
 const REPO = "raghavvvdesign/Client-Questionnaire";
 const DATA_BRANCH = "data";
 const DATA_FILE = "questionnaires.json";
+// Vercel API that stores client responses (Vercel Blob). Login = the same GitHub key.
+const RESPONSES_API = "__API__";
 const SITE_URL = new URL("./", location.href).href;
 
 /* ============================================================
@@ -639,8 +722,139 @@ async function boot() {
   if (!token) await askToken();
   const list = await apiGet({ action: "list" });
   tabs = list.tabs;
-  const want = new URLSearchParams(location.search).get("tab");
+  const q = new URLSearchParams(location.search);
+  const want = q.get("tab");
   await openTab(tabs.includes(want) ? want : tabs[0]);
+  loadCounts();
+  setView(want ? (q.get("view") === "responses" ? "responses" : "questions") : "home");
+}
+
+/* ============================================================
+   VIEWS: All forms / Questions / Responses
+   ============================================================ */
+let view = "questions", respCounts = null;
+const respCache = {};
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (view !== "home" && current) p.set("tab", current);
+  if (view === "responses") p.set("view", "responses");
+  history.replaceState(null, "", "?" + p.toString());
+}
+function setView(v) {
+  view = v;
+  $("#layoutView").hidden = v !== "questions";
+  $("#responsesView").hidden = v !== "responses";
+  $("#homeView").hidden = v !== "home";
+  $(".bar .tabpick").style.visibility = v === "home" ? "hidden" : "";
+  $("#subbar").classList.toggle("home-mode", v === "home");
+  $("#vQ").classList.toggle("on", v === "questions");
+  $("#vR").classList.toggle("on", v === "responses");
+  if (v === "home") renderHome();
+  if (v === "responses") renderResponses();
+  syncUrl();
+  window.scrollTo(0, 0);
+}
+async function openFromHome(name, v) {
+  if (name !== current) { if (!(await guardUnsaved())) return; await openTab(name); }
+  setView(v);
+}
+
+async function respApi(path, opts = {}) {
+  if (RESPONSES_API.startsWith("__")) throw new Error("Responses aren’t set up yet");
+  const r = await fetch(RESPONSES_API + path, { ...opts, cache: "no-store", headers: { Authorization: `Bearer ${token}`, ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+  const j = await r.json().catch(() => ({ ok: false, error: "Server said " + r.status }));
+  if (!j.ok) throw new Error(j.error || "Something went wrong");
+  return j;
+}
+async function loadCounts() {
+  try { respCounts = (await respApi("/responses")).counts; } catch { respCounts = null; }
+  updateCountBadge();
+  if (view === "home") renderHome();
+}
+function updateCountBadge() { $("#rCount").textContent = respCounts?.[current] ? respCounts[current] : ""; }
+
+function renderHome() {
+  const n = (t) => respCounts ? (respCounts[t] || 0) : null;
+  $("#homeView").innerHTML = `<div class="page">
+    <div class="page-head">
+      <div><h2>Your <span>forms</span></h2><p>One per client works great. Each form keeps its own responses.</p></div>
+      <button class="btn primary" data-act="newTab">+ New form</button>
+    </div>
+    <div class="forms-grid">
+      ${tabs.map((t, i) => `<div class="fcard">
+        <div class="top"><span class="mono">${i === 0 ? "★ Default" : "Form"}</span><span class="mono" style="color:var(--muted)">?client=${esc(t)}</span></div>
+        <h3 data-act="openForm" data-name="${esc(t)}">${esc(t)}</h3>
+        <div class="meta">${n(t) == null ? "Responses: …" : `<b>${n(t)}</b> response${n(t) === 1 ? "" : "s"}`}</div>
+        <div class="acts">
+          <button class="chipbtn dark" data-act="openForm" data-name="${esc(t)}">Edit</button>
+          <button class="chipbtn" data-act="openResponses" data-name="${esc(t)}">Responses</button>
+          <button class="chipbtn" data-act="copyForm" data-name="${esc(t)}">⧉ Copy</button>
+          <button class="chipbtn" data-act="formLink" data-name="${esc(t)}">🔗 Link</button>
+        </div>
+      </div>`).join("")}
+      <button class="fcard new" data-act="newTab">+ New form</button>
+    </div>
+  </div>`;
+}
+
+const fmtDate = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+async function renderResponses() {
+  const box = $("#responsesView");
+  const form = current;
+  if (!respCache[form]) box.innerHTML = `<div class="page"><div class="loading mono">Loading responses…</div></div>`;
+  let list;
+  try { list = respCache[form] || (respCache[form] = (await respApi(`/responses?form=${encodeURIComponent(form)}`)).responses); }
+  catch (err) { box.innerHTML = `<div class="page"><div class="empty"><b>Couldn’t load</b><p>${esc(err.message)}</p><button class="btn primary" data-act="refreshResponses">Try again</button></div></div>`; return; }
+  if (form !== current || view !== "responses") return;
+  respCounts = { ...(respCounts || {}), [form]: list.length }; updateCountBadge();
+  box.innerHTML = `<div class="page">
+    <div class="page-head">
+      <div><h2>${list.length} <span>response${list.length === 1 ? "" : "s"}</span></h2><p>For “${esc(form)}”. Only answers sent to this form’s link show up here.</p></div>
+      <div class="resp-summary">
+        <button class="chipbtn" data-act="refreshResponses">↻ Refresh</button>
+        ${list.length ? `<button class="chipbtn" data-act="downloadCsv">⇩ Download CSV</button>` : ""}
+        <button class="chipbtn dark" data-act="clientLink">🔗 Client link</button>
+      </div>
+    </div>
+    ${list.length ? `<div class="resp-list">${list.map((r, i) => respHTML(r, i === 0 && list.length === 1)).join("")}</div>`
+      : `<div class="empty"><b>No responses yet</b><p>Send this form’s client link. When they hit “Send it over”, their answers land here (and in your inbox).</p><button class="btn primary" data-act="clientLink">Get client link</button></div>`}
+  </div>`;
+}
+function respHTML(r, open) {
+  const who = r.brand || r.name || r.email || "Someone";
+  const sub = [r.brand && r.name ? r.name : "", r.email].filter(Boolean).join(" · ");
+  let sec = null;
+  const body = r.answers.map((x) => {
+    const head = x.section && x.section !== sec ? `<div class="resp-sec">${esc((sec = x.section))}</div>` : "";
+    const skip = !x.a || x.a === "(skipped)";
+    return `${head}<div class="qa"><div class="q">${esc(x.q)}</div><div class="a${skip ? " skip" : ""}">${skip ? "No answer" : esc(x.a)}</div></div>`;
+  }).join("");
+  return `<div class="resp${open ? " open" : ""}">
+    <button class="resp-head" data-act="toggleResp"><span class="who"><b>${esc(who)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="when mono">${fmtDate(r.submittedAt)}</span><span class="chev"></span></button>
+    <div class="resp-body">${body}<div class="resp-foot"><button class="chipbtn danger" data-act="deleteResp" data-path="${esc(r.path)}">Delete response</button></div></div>
+  </div>`;
+}
+async function deleteResponse(path) {
+  if (!(await ask({ title: "Delete response?", text: "It’s gone for good. The copy in your inbox stays.", ok: "Delete", danger: true }))) return;
+  try {
+    await respApi(`/responses?path=${encodeURIComponent(path)}`, { method: "DELETE" });
+    respCache[current] = (respCache[current] || []).filter((r) => r.path !== path);
+    renderResponses(); toast("Response deleted");
+  } catch (err) { toast("Couldn’t delete: " + err.message, true); }
+}
+function downloadCsv() {
+  const list = respCache[current] || [];
+  const qs = [];
+  list.slice().reverse().forEach((r) => r.answers.forEach((x) => { if (!qs.includes(x.q)) qs.push(x.q); }));
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Submitted", "Name", "Brand", "Email", ...qs], ...list.map((r) => {
+    const m = Object.fromEntries(r.answers.map((x) => [x.q, x.a === "(skipped)" ? "" : x.a]));
+    return [r.submittedAt, r.name, r.brand, r.email, ...qs.map((q) => m[q] ?? "")];
+  })];
+  const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${current}-responses.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 async function refreshTabs() {
@@ -654,9 +868,12 @@ async function openTab(name) {
   const res = await apiGet({ action: "get", tab: name });
   if (!res.ok) { toast(res.error, true); return; }
   current = name;
-  history.replaceState(null, "", `?tab=${encodeURIComponent(name)}`);
+  syncUrl();
   loadModel(rowsToModel(res.rows));
   renderTabs();
+  // Switching forms keeps you on the same tab (Questions or Responses)
+  updateCountBadge();
+  if (view === "responses") renderResponses();
 }
 
 function loadModel(m) {
@@ -896,6 +1113,17 @@ document.addEventListener("click", async (e) => {
     case "makeDefault": return makeDefault();
     case "clientLink": return clientLink();
     case "openLive": return window.open(liveLink(), "_blank");
+    case "goHome": return guardUnsaved().then((ok) => ok && setView("home"));
+    case "viewQuestions": return setView("questions");
+    case "viewResponses": return setView("responses");
+    case "openForm": return openFromHome(b.dataset.name, "questions");
+    case "openResponses": return openFromHome(b.dataset.name, "responses");
+    case "copyForm": return newTab(true, b.dataset.name);
+    case "formLink": return openFromHome(b.dataset.name, view).then(clientLink);
+    case "refreshResponses": delete respCache[current]; return renderResponses();
+    case "toggleResp": b.closest(".resp").classList.toggle("open"); return;
+    case "deleteResp": return deleteResponse(b.dataset.path);
+    case "downloadCsv": return downloadCsv();
     case "openHistory": return window.open(`https://github.com/${REPO}/commits/${DATA_BRANCH}`, "_blank");
     case "changePw": return changePassword();
     case "logout": localStorage.removeItem("cq-gh"); token = ""; toast("Logged out on this device"); setTimeout(() => location.reload(), 900); return;
@@ -1089,7 +1317,7 @@ $("#tabSel").addEventListener("change", async (e) => {
   openTab(name);
 });
 
-async function newTab(dup = false) {
+async function newTab(dup = false, src = current) {
   if (!(await guardUnsaved())) return;
   const fields = [{ name: "name", label: "Name (e.g. the client’s brand)", ph: "velyx", note: "Link: …/?client=…", slug: true }];
   if (!dup) fields.push({ name: "start", type: "radio", options: [
@@ -1097,16 +1325,17 @@ async function newTab(dup = false) {
     { value: "current", label: `Start from a copy of “${current}”` },
     { value: "blank", label: "Start blank" },
   ] });
-  const r = await ask({ title: dup ? "Duplicate" : "New questionnaire", text: dup ? `Make a copy of “${esc(current)}” under a new name.` : "One per client works great. They’ll get their own link.", fields, ok: "Create" });
+  const r = await ask({ title: dup ? "Duplicate" : "New questionnaire", text: dup ? `Make a copy of “${esc(src)}” under a new name. Responses stay with the original.` : "One per client works great. They’ll get their own link.", fields, ok: "Create" });
   if (!r) return;
   const name = slug(r.name);
   if (!name) return toast("Give it a name", true);
-  const from = dup ? current : r.start === "default" ? tabs[0] : r.start === "current" ? current : null;
+  const from = dup ? src : r.start === "default" ? tabs[0] : r.start === "current" ? current : null;
   setStatus("Creating…");
   const res = await apiPost({ action: "create", tab: name, from, rows: from ? undefined : [{ type: "section", text: "First things first", help: "" }, { type: "short answer", text: "Full name", required: "yes" }] });
   if (!res.ok) { updateStatus(); return toast(res.error, true); }
   await refreshTabs();
   await openTab(res.tab);
+  setView("questions");
   toast(`“${res.tab}” created`);
 }
 
@@ -1116,9 +1345,14 @@ async function renameTab() {
   if (!r) return;
   const res = await apiPost({ action: "rename", tab: current, newName: r.name });
   if (!res.ok) return toast(res.error, true);
+  const old = current;
   await refreshTabs(); current = res.tab; renderTabs();
-  history.replaceState(null, "", `?tab=${encodeURIComponent(current)}`);
+  syncUrl();
   toast("Renamed");
+  // Responses follow the form to its new name
+  if (old !== current) respApi("/responses", { method: "POST", body: JSON.stringify({ action: "move", from: old, to: current }) })
+    .then(() => { delete respCache[old]; delete respCache[current]; loadCounts(); })
+    .catch((err) => toast("Couldn’t move its responses: " + err.message, true));
 }
 
 async function deleteTab() {

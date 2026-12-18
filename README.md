@@ -47,3 +47,12 @@ Answers arrive by email with the brand name in the subject.
 ## Neue Haas Grotesk
 
 Drop `NeueHaasGrotesk-Roman.woff2` and `NeueHaasGrotesk-Medium.woff2` into `/fonts`. Until then it uses Inter Tight.
+
+## Responses
+
+Every response is saved twice: emailed through Web3Forms, and stored for the builder's **Responses** tab.
+The store is a private Vercel Blob (`responses/<form>/<time>-<id>.json`) behind two small Vercel Functions in `api/`:
+- `POST /api/submit`: public, the form sends one response here.
+- `/api/responses`: owner only. It accepts the same GitHub key the builder uses. It lists counts, lists a form's responses, deletes one, or moves them when a form is renamed.
+
+The API's address goes in `RESPONSES_API` in both `index.html` and `builder.html`.
