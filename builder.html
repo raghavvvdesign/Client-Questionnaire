@@ -93,6 +93,9 @@
 
   /* ---------- Responses ---------- */
   .resp-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .resp-summary .chipbtn:not(.dark) { background: var(--white); }
+  .resp-summary .chipbtn:not(.dark):hover { background: var(--blush); }
+  body:not(.view-questions) .fab { display: none !important; }
   .resp-list { display: flex; flex-direction: column; gap: 10px; }
   .resp { background: var(--white); border-radius: 20px; overflow: hidden; }
   .resp-head { width: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 16px; padding: 18px 22px; text-align: left; }
@@ -106,13 +109,13 @@
   .resp.open .resp-body { display: block; }
   .resp-sec { font-family: var(--display); font-size: 26px; text-transform: uppercase; margin: 18px 0 6px; }
   .qa { padding: 12px 0; border-bottom: 1px solid var(--mist); }
-  .qa .q { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
-  .qa .a { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .qa .a.skip { color: rgba(0,0,0,.3); font-style: italic; }
+  .qa-q { font-size: 14px; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
+  .qa-a { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .qa-a.skip { color: rgba(0,0,0,.3); font-style: italic; }
   .resp-foot { display: flex; gap: 8px; justify-content: flex-end; padding-top: 16px; }
-  .empty { background: var(--white); border-radius: 24px; padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .empty b { font-family: var(--display); font-weight: 400; font-size: 40px; text-transform: uppercase; }
-  .empty p { color: var(--muted); max-width: 420px; line-height: 1.5; }
+  .r-empty { background: var(--white); border-radius: 24px; padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .r-empty b { font-family: var(--display); font-weight: 400; font-size: 40px; text-transform: uppercase; }
+  .r-empty p { color: var(--muted); max-width: 420px; line-height: 1.5; }
 
   /* ---------- Layout ---------- */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; padding: 24px; max-width: 1440px; margin: 0 auto; }
@@ -755,6 +758,7 @@ function setView(v) {
   $("#homeView").hidden = v !== "home";
   $(".bar .tabpick").style.visibility = v === "home" ? "hidden" : "";
   $("#subbar").classList.toggle("home-mode", v === "home");
+  document.body.classList.toggle("view-questions", v === "questions");
   $("#vQ").classList.toggle("on", v === "questions");
   $("#vR").classList.toggle("on", v === "responses");
   if (v === "home") renderHome();
@@ -813,7 +817,7 @@ async function renderResponses() {
   if (!respCache[form]) box.innerHTML = `<div class="page"><div class="loading mono">Loading responses…</div></div>`;
   let list;
   try { list = respCache[form] || (respCache[form] = (await respApi(`/responses?form=${encodeURIComponent(form)}`)).responses); }
-  catch (err) { box.innerHTML = `<div class="page"><div class="empty"><b>Couldn’t load</b><p>${esc(err.message)}</p><button class="btn primary" data-act="refreshResponses">Try again</button></div></div>`; return; }
+  catch (err) { box.innerHTML = `<div class="page"><div class="r-empty"><b>Couldn’t load</b><p>${esc(err.message)}</p><button class="btn primary" data-act="refreshResponses">Try again</button></div></div>`; return; }
   if (form !== current || view !== "responses") return;
   respCounts = { ...(respCounts || {}), [form]: list.length }; updateCountBadge();
   box.innerHTML = `<div class="page">
@@ -826,7 +830,7 @@ async function renderResponses() {
       </div>
     </div>
     ${list.length ? `<div class="resp-list">${list.map((r, i) => respHTML(r, i === 0 && list.length === 1)).join("")}</div>`
-      : `<div class="empty"><b>No responses yet</b><p>Send this form’s client link. When they hit “Send it over”, their answers land here (and in your inbox).</p><button class="btn primary" data-act="clientLink">Get client link</button></div>`}
+      : `<div class="r-empty"><b>No responses yet</b><p>Send this form’s client link. When they hit “Send it over”, their answers land here (and in your inbox).</p><button class="btn primary" data-act="clientLink">Get client link</button></div>`}
   </div>`;
 }
 function respHTML(r, open) {
@@ -836,7 +840,7 @@ function respHTML(r, open) {
   const body = r.answers.map((x) => {
     const head = x.section && x.section !== sec ? `<div class="resp-sec">${esc((sec = x.section))}</div>` : "";
     const skip = !x.a || x.a === "(skipped)";
-    return `${head}<div class="qa"><div class="q">${esc(x.q)}</div><div class="a${skip ? " skip" : ""}">${skip ? "No answer" : esc(x.a)}</div></div>`;
+    return `${head}<div class="qa"><div class="qa-q">${esc(x.q)}</div><div class="qa-a${skip ? " skip" : ""}">${skip ? "No answer" : esc(x.a)}</div></div>`;
   }).join("");
   return `<div class="resp${open ? " open" : ""}">
     <button class="resp-head" data-act="toggleResp"><span class="who"><b>${esc(who)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="when mono">${fmtDate(r.submittedAt)}</span><span class="chev"></span></button>
