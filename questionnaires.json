@@ -699,6 +699,14 @@
         ""
       ],
       [
+        "radio",
+        "Are you up for a quick video testimonial when we complete the project? :)",
+        "This can be a genuine testimonial of 30 to 60 seconds about the experience of working with me, and how I solved your problems. No sugarcoating.",
+        "yes",
+        "Yes | No",
+        ""
+      ],
+      [
         "textarea",
         "Is there anything else you’d like me to know that will help me create a stronger identity for Lizzy Studio?",
         "Share any additional thoughts, ideas or information you think is important.",
