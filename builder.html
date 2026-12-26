@@ -942,7 +942,7 @@ function render() {
     <div class="card cover">
       <span class="mono">Headline</span>
       <input class="in" data-bind="title" value="${esc(model.title)}" placeholder="Let’s get to know | your brand" />
-      <span class="hint">Leave empty for the usual headline. Words after a | turn pink. A custom headline also gives the lighter cover: one line, no section/minutes line, and the side note’s first paragraph as the italic line.</span>
+      <span class="hint">Leave empty for the usual headline. Words after a | turn pink. A custom headline also widens the cover line and drops the “about N min” text.</span>
       <span class="mono">Cover line</span>
       <textarea class="ta" data-bind="intro" rows="2" placeholder="Good to have you here. This helps me understand your brand properly before a single pixel gets pushed.">${esc(model.intro)}</textarea>
       <div class="chips"><span class="hint" style="align-self:center">Insert:</span><button class="chip" data-act="insertTag" data-tag="{name}">{name}</button><button class="chip" data-act="insertTag" data-tag="{brand}">{brand}</button><span class="hint" style="align-self:center">filled in from the client’s link</span></div>
