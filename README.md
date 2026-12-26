@@ -16,7 +16,9 @@ Each questionnaire is a list of rows, the first being `type | text | help | requ
 
 | type (write any of these) | what the client sees | options column | placeholder column |
 |---|---|---|---|
+| `title` | The big cover headline. Words after a `|` turn pink. Leave it out for the usual headline. | | |
 | `intro` | The italic line on the cover. `{name}` and `{brand}` get swapped in from the link. | | |
+| `note` | The small text beside the intro (line breaks kept). Leave it out for the usual note. | | |
 | `section` | Starts a new card. `text` = title, `help` = italic line under it. | | |
 | `short answer` (or `short`, `text`) | One line box | | text inside the box |
 | `paragraph` (or `long`, `textarea`) | Big box for long answers | | text inside the box |
@@ -26,10 +28,12 @@ Each questionnaire is a list of rows, the first being `type | text | help | requ
 | `linear scale` (or `scale`, `rating`) | Row of numbers | `1-5` or `1-10` | `Low label \| High label` |
 | `email` / `phone` / `number` / `link` | Box that checks the format | | |
 | `date` / `time` | Date or time picker | | |
+| `file upload` (or `file`, `upload`) | Drop zone for up to 5 files, 25 MB each | | hint under the drop zone |
 
 - `required` = `yes` or `no`. The form won’t send until every required answer is filled, and it points the client to each missing one.
 - Any option called `Other` gets its own “type your answer” box, like Google Forms.
 - Email and link answers are checked even when optional (links need `https://`).
+- Uploaded files go to the private Blob store under `uploads/<form>/` (via `api/upload.js`). Only you can open them, from the form’s Responses tab. Deleting a response deletes its files too.
 - Rows with an empty `type` are skipped. Unknown types fall back to `short answer`.
 
 ## A version per client

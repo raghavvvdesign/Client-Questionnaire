@@ -112,6 +112,11 @@
   .qa-q { font-size: 14px; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
   .qa-a { font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .qa-a.skip { color: rgba(0,0,0,.3); font-style: italic; }
+  .qa-files { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qa-file { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border: 1px solid rgba(0,0,0,.12); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .qa-file:hover { border-color: var(--pink, #DD7399); }
+  .qa-file b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qa-file span { color: rgba(0,0,0,.5); font-size: 12px; white-space: nowrap; }
   .resp-foot { display: flex; gap: 8px; justify-content: flex-end; padding-top: 16px; }
   .r-empty { background: var(--white); border-radius: 24px; padding: 48px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .r-empty b { font-family: var(--display); font-weight: 400; font-size: 40px; text-transform: uppercase; }
@@ -386,6 +391,7 @@ const TYPES = [
   { k: "link", label: "Link", canon: "link", alias: ["link", "url", "website"], icon: "↗" },
   { k: "date", label: "Date", canon: "date", alias: ["date"], icon: "▦" },
   { k: "time", label: "Time", canon: "time", alias: ["time"], icon: "◷" },
+  { k: "file", label: "File upload", canon: "file upload", alias: ["file upload", "file", "upload", "files"], icon: "⇪" },
 ];
 const T = Object.fromEntries(TYPES.map((t) => [t.k, t]));
 const HEADERS = ["type", "text", "help", "required", "options", "placeholder"];
@@ -501,12 +507,14 @@ const connected = true;
 function rowsToModel(rows) {
   const head = (rows[0] || []).map((h) => String(h).trim().toLowerCase());
   const col = (r, k) => String(r[head.indexOf(k)] ?? "").trim();
-  const m = { intro: "", sections: [] };
+  const m = { title: "", intro: "", note: "", sections: [] };
   for (const r of rows.slice(1)) {
     const type = col(r, "type").toLowerCase().replace(/\s+/g, " ");
     const text = col(r, "text");
     if (!type) continue;
     if (type === "intro") { m.intro = text; continue; }
+    if (type === "title") { m.title = text; continue; }
+    if (type === "note") { m.note = text; continue; }
     if (type === "section") { m.sections.push({ title: text, lead: col(r, "help"), qs: [], collapsed: false, hidden: /^hidden$/i.test(col(r, "required")) }); continue; }
     if (!m.sections.length) m.sections.push({ title: "Questions", lead: "", qs: [], collapsed: false });
     const kind = kindOf(type);
@@ -529,7 +537,9 @@ function rowsToModel(rows) {
 
 function modelToRows(m) {
   const rows = [];
+  if (m.title.trim()) rows.push({ type: "title", text: m.title.trim() });
   if (m.intro.trim()) rows.push({ type: "intro", text: m.intro.trim() });
+  if (m.note.trim()) rows.push({ type: "note", text: m.note.trim() });
   for (const s of m.sections) {
     // A hidden section stays in this form but clients don't see it ("hidden" in the required column)
     rows.push({ type: "section", text: s.title.trim() || "Untitled section", help: s.lead.trim(), ...(s.hidden ? { required: "hidden" } : {}) });
@@ -840,15 +850,37 @@ function respHTML(r, open) {
   const body = r.answers.map((x) => {
     const head = x.section && x.section !== sec ? `<div class="resp-sec">${esc((sec = x.section))}</div>` : "";
     const skip = !x.a || x.a === "(skipped)";
-    return `${head}<div class="qa"><div class="qa-q">${esc(x.q)}</div><div class="qa-a${skip ? " skip" : ""}">${skip ? "No answer" : esc(x.a)}</div></div>`;
+    const ans = x.files?.length
+      ? `<div class="qa-files">${x.files.map((f) => `<button class="qa-file" data-act="openFile" data-path="${esc(f.path)}" data-name="${esc(f.name)}" title="Download ${esc(f.name)}">⇩ <b>${esc(f.name)}</b><span>${fmtSize(f.size)}</span></button>`).join("")}</div>`
+      : skip ? "No answer" : esc(x.a);
+    return `${head}<div class="qa"><div class="qa-q">${esc(x.q)}</div><div class="qa-a${skip && !x.files?.length ? " skip" : ""}">${ans}</div></div>`;
   }).join("");
   return `<div class="resp${open ? " open" : ""}">
     <button class="resp-head" data-act="toggleResp"><span class="who"><b>${esc(who)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="when mono">${fmtDate(r.submittedAt)}</span><span class="chev"></span></button>
     <div class="resp-body">${body}<div class="resp-foot"><button class="chipbtn danger" data-act="deleteResp" data-path="${esc(r.path)}">Delete response</button></div></div>
   </div>`;
 }
+const fmtSize = (n) => !n ? "" : n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+async function openFile(path, name) {
+  // Files are private: the API hands back a link that works for 10 minutes. The tab opens right away so it isn't blocked.
+  const w = window.open("", "_blank");
+  if (w) w.document.title = "Getting " + (name || "file") + "…";
+  try {
+    const j = await respApi(`/responses?file=${encodeURIComponent(path)}`);
+    if (w) w.location.href = j.url; else location.href = j.url;
+  } catch (err) {
+    try {
+      const r = await fetch(RESPONSES_API + `/responses?raw=1&file=${encodeURIComponent(path)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      if (!r.ok) throw new Error("Server said " + r.status);
+      const url = URL.createObjectURL(await r.blob());
+      if (w) w.close();
+      const a = document.createElement("a"); a.href = url; a.download = name || path.split("/").pop(); a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e2) { if (w) w.close(); toast("Couldn’t get the file: " + e2.message, true); }
+  }
+}
 async function deleteResponse(path) {
-  if (!(await ask({ title: "Delete response?", text: "It’s gone for good. The copy in your inbox stays.", ok: "Delete", danger: true }))) return;
+  if (!(await ask({ title: "Delete response?", text: "It’s gone for good, along with any files they uploaded. The copy in your inbox stays.", ok: "Delete", danger: true }))) return;
   try {
     await respApi(`/responses?path=${encodeURIComponent(path)}`, { method: "DELETE" });
     respCache[current] = (respCache[current] || []).filter((r) => r.path !== path);
@@ -908,9 +940,14 @@ function render() {
   $("#editor").innerHTML = `
     ${notice}
     <div class="card cover">
+      <span class="mono">Headline</span>
+      <input class="in" data-bind="title" value="${esc(model.title)}" placeholder="Let’s get to know | your brand" />
+      <span class="hint">Leave empty for the usual headline. Words after a | turn pink.</span>
       <span class="mono">Cover line</span>
       <textarea class="ta" data-bind="intro" rows="2" placeholder="Good to have you here. This helps me understand your brand properly before a single pixel gets pushed.">${esc(model.intro)}</textarea>
       <div class="chips"><span class="hint" style="align-self:center">Insert:</span><button class="chip" data-act="insertTag" data-tag="{name}">{name}</button><button class="chip" data-act="insertTag" data-tag="{brand}">{brand}</button><span class="hint" style="align-self:center">filled in from the client’s link</span></div>
+      <span class="mono">Side note</span>
+      <textarea class="ta" data-bind="note" rows="2" placeholder="There are no right or wrong answers. Take your time and answer as openly as you like.">${esc(model.note)}</textarea>
     </div>
     ${model.sections.map(sectionHTML).join("")}
     <div class="add-section">
@@ -1012,6 +1049,7 @@ function bodyHTML(it, p) {
   }
   if (it.kind === "date") return `<span class="hint">Clients get a date picker.</span>`;
   if (it.kind === "time") return `<span class="hint">Clients get a time picker.</span>`;
+  if (it.kind === "file") return `<span class="hint">Clients can upload up to 5 files, 25 MB each. You’ll find them in this form’s Responses tab.</span>`;
   const notes = { email: "Checks it’s a real email address.", link: "Checks it’s a full link starting with https://", phone: "Opens the number keypad on phones.", number: "Only takes numbers." };
   return `<input class="in" data-bind="${p}.ph" value="${esc(it.ph)}" placeholder="Placeholder: the grey text inside the box (optional)" />${notes[it.kind] ? `<span class="hint">${notes[it.kind]}</span>` : ""}`;
 }
@@ -1138,6 +1176,7 @@ document.addEventListener("click", async (e) => {
     case "refreshResponses": delete respCache[current]; return renderResponses();
     case "toggleResp": b.closest(".resp").classList.toggle("open"); return;
     case "deleteResp": return deleteResponse(b.dataset.path);
+    case "openFile": return openFile(b.dataset.path, b.dataset.name);
     case "downloadCsv": return downloadCsv();
     case "openHistory": return window.open(`https://github.com/${REPO}/commits/${DATA_BRANCH}`, "_blank");
     case "changePw": return changePassword();

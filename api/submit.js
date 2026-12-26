@@ -24,7 +24,16 @@ export default async function handler(req, res) {
     name: str(body.name, 200),
     brand: str(body.brand, 200),
     email: str(body.email, 200),
-    answers: body.answers.map((a) => ({ section: str(a.section, 300), q: str(a.q, 1000), a: str(a.a, 20000) })),
+    answers: body.answers.map((a) => {
+      const out = { section: str(a.section, 300), q: str(a.q, 1000), a: str(a.a, 20000) };
+      // Uploaded files: keep only ones in this form's upload folder
+      const files = (Array.isArray(a.files) ? a.files : [])
+        .filter((f) => typeof f?.path === "string" && f.path.startsWith(`uploads/${form}/`) && !f.path.includes(".."))
+        .slice(0, 10)
+        .map((f) => ({ name: str(f.name, 200), size: Number(f.size) || 0, path: str(f.path, 300) }));
+      if (files.length) out.files = files;
+      return out;
+    }),
   };
   // Sortable file name: newest first is just a reverse sort
   const pathname = `responses/${form}/${submittedAt.replace(/[:.]/g, "-")}-${id}.json`;

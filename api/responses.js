@@ -1,9 +1,10 @@
 // Owner only (builder's GitHub key):
 //   GET    /api/responses              -> { counts: { form: n } }
 //   GET    /api/responses?form=velyx   -> { responses: [...] } newest first
-//   DELETE /api/responses?path=...     -> delete one response
+//   GET    /api/responses?file=uploads/velyx/brief-x1y2.pdf -> the uploaded file itself (download)
+//   DELETE /api/responses?path=...     -> delete one response and the files uploaded with it
 //   POST   /api/responses {action:"move", from, to}  -> move a form's responses after a rename
-import { list, get, del, copy } from "@vercel/blob";
+import { list, get, del, copy, issueSignedToken, presignUrl } from "@vercel/blob";
 import { cors, cleanName, readBody, isOwner } from "../lib/shared.js";
 
 async function listAll(prefix) {
@@ -29,6 +30,27 @@ export default async function handler(req, res) {
   if (!(await isOwner(req))) return res.status(401).json({ ok: false, error: "Not logged in" });
 
   try {
+    if (req.method === "GET" && req.query.file) {
+      const path = String(req.query.file);
+      if (!/^uploads\/[a-z0-9-]+\/[^/]+$/.test(path) || path.includes("..")) return res.status(400).json({ ok: false, error: "Bad path" });
+      if (!req.query.raw) {
+        // A link that works for 10 minutes, so big files skip the function's size limit
+        try {
+          const validUntil = Date.now() + 10 * 60_000;
+          const token = await issueSignedToken({ pathname: path, operations: ["get"], validUntil });
+          const { presignedUrl } = await presignUrl(token, { operation: "get", pathname: path, access: "private", validUntil });
+          return res.json({ ok: true, url: presignedUrl });
+        } catch (err) {
+          console.error("presign failed, sending the file through the function", err);
+        }
+      }
+      const r = await get(path, { access: "private" });
+      if (!r || r.statusCode !== 200) return res.status(404).json({ ok: false, error: "File not found" });
+      res.setHeader("Content-Type", r.blob.contentType || "application/octet-stream");
+      const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+      return res.status(200).end(buf);
+    }
+
     if (req.method === "GET") {
       const form = cleanName(req.query.form);
       const blobs = await listAll(form ? `responses/${form}/` : "responses/");
@@ -48,7 +70,9 @@ export default async function handler(req, res) {
     if (req.method === "DELETE") {
       const path = String(req.query.path || "");
       if (!/^responses\/[a-z0-9-]+\/[\w.-]+\.json$/.test(path)) return res.status(400).json({ ok: false, error: "Bad path" });
-      await del(path);
+      const record = await readJson(path).catch(() => null);
+      const files = (record?.answers || []).flatMap((a) => a.files || []).map((f) => f.path).filter((p) => /^uploads\/[a-z0-9-]+\//.test(p));
+      await del([path, ...files]);
       return res.json({ ok: true });
     }
 
