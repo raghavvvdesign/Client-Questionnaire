@@ -565,7 +565,7 @@
       [
         "checkboxes",
         "What would you like to keep from your current logo?",
-        "Pick as many as you like.",
+        "",
         "yes",
         "The circle shape | The arched lettering | The thin line | The warm colours | Nothing, start fresh | Other",
         ""
