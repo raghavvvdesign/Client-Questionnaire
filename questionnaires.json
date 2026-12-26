@@ -1,6 +1,7 @@
 {
  "order": [
-  "default"
+  "default",
+  "brand-inquiry"
  ],
  "tabs": {
   "default": [
@@ -257,6 +258,168 @@
     "Would you be open to introducing me to one or two founders in your network who might need branding or packaging design? :)",
     "If someone could use my services, an intro would mean a lot. I’d also be happy to offer them a special rate on their first project as a thank you!",
     "yes",
+    "",
+    ""
+   ]
+  ],
+  "brand-inquiry": [
+   [
+    "type",
+    "text",
+    "help",
+    "required",
+    "options",
+    "placeholder"
+   ],
+   [
+    "title",
+    "Work with Me! | Inquiry Form",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "intro",
+    "Thank you for considering working together! I’m excited to learn more about your brand, vision, and what you’re looking to achieve. Fill out the form below with a few details about your project, and I’ll get back to you within 24 hours to discuss the next steps.",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "note",
+    "Let’s make something worth remembering.\n\nRaghav\nBrand Identity Designer",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "About you",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "short answer",
+    "Full Name?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "email",
+    "Best email address to reach you?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "short answer",
+    "What is the best way to reach you besides email?",
+    "WhatsApp number, Instagram handle, or another preferred contact method.",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "paragraph",
+    "What is your current location / time zone?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Your brand and project",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "short answer",
+    "What is the name of your brand or company?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "paragraph",
+    "If applicable, please share your current website and social media handles:",
+    "",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "checkboxes",
+    "Which services are you looking to invest in?",
+    "",
+    "yes",
+    "Comprehensive Brand Strategy & Visual Identity | Creative Direction & Logo Design | Premium Packaging & Label Design | Digital Assets & Social Media Curation | Editorial & Print Collateral | Web Design / UI Layout | Other (Please specify below)",
+    ""
+   ],
+   [
+    "paragraph",
+    "Tell me about your business. What do you offer, and who is your ideal audience?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "paragraph",
+    "List 3 to 5 adjectives that best capture the vibe or personality you want your brand to project:",
+    "(e.g., Minimalist, bold, editorial, timeless, vibrant, corporate, avant-garde.)",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "paragraph",
+    "Please share links to any design inspiration, Pinterest boards, or aesthetic references you admire:",
+    "",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "section",
+    "Budget and timeline",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "checkboxes",
+    "What is your dedicated investment budget for this creative project?",
+    "",
+    "yes",
+    "Tier 1 ($1,000 – $2,500) | Tier 2 ($2,500 – $5,000) | Tier 3 ($5,000+)",
+    ""
+   ],
+   [
+    "short answer",
+    "What is your target timeline for launching this project?",
+    "",
+    "yes",
+    "",
+    ""
+   ],
+   [
+    "file upload",
+    "Please share any existing documentation (e.g., wireframes, requirements documents, brand guidelines).",
+    "",
+    "no",
     "",
     ""
    ]
