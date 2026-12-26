@@ -49,6 +49,18 @@
   .intro .serif { color: var(--blush); }
   .intro-notes { display: flex; flex-direction: column; gap: 24px; }
   .intro-notes .body { color: rgba(255, 255, 255, 0.7); white-space: pre-line; }
+  /* Lighter cover for forms with their own headline */
+  .cover-custom .cover .wrap { gap: 56px; }
+  .cover-custom .cover h1 { white-space: nowrap; line-height: 0.9; }
+  .cover-custom .intro { grid-template-columns: 2fr 1fr; align-items: end; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.18); }
+  .cover-custom .intro .serif { font-size: 34px; }
+  .cover-custom .intro-notes { align-items: flex-end; text-align: right; }
+  .cover-custom #meta:empty { display: none; }
+  @media (max-width: 809.98px) {
+    .cover-custom .cover h1 { white-space: normal; }
+    .cover-custom .intro { grid-template-columns: 1fr; }
+    .cover-custom .intro-notes { align-items: flex-start; text-align: left; }
+  }
 
   /* Form */
   .form-section { padding: 56px 40px 96px; }
@@ -405,6 +417,20 @@ function fieldHTML(q) {
 }
 
 const DEFAULT_TITLE = document.querySelector("h1").innerHTML;
+// Size a custom headline so it fills the width on one line (wraps normally on phones)
+function fitTitle() {
+  const h = $("h1");
+  if (!document.body.classList.contains("cover-custom") || innerWidth < 810) { h.style.fontSize = ""; return; }
+  h.style.fontSize = "100px";
+  h.style.display = "inline-block";
+  const w = h.getBoundingClientRect().width, room = h.parentElement.clientWidth;
+  h.style.display = "";
+  // Nearly the full width, with a little air on the right
+  h.style.fontSize = Math.min(168, Math.floor((100 * room * 0.98) / w)) + "px";
+}
+addEventListener("resize", fitTitle);
+document.fonts?.ready.then(fitTitle);
+document.fonts?.addEventListener?.("loadingdone", fitTitle);
 const DEFAULT_NOTE = document.querySelector(".intro-notes .body").textContent;
 function render(cfg) {
   CONFIG = cfg;
@@ -419,9 +445,20 @@ function render(cfg) {
   }
   else if (P.name) $("#greeting").textContent = `Good to see you, ${P.name}! This helps me understand ${P.brand || "your brand"} properly before a single pixel gets pushed.`;
 
+  // A form with its own headline gets the lighter cover: one-line headline, the note's first
+  // paragraph as the big italic line, the rest (signature) on the right, no section/minutes line.
+  const custom = !!cfg.title;
+  document.body.classList.toggle("cover-custom", custom);
+  if (custom) {
+    const [lead, ...rest] = (cfg.note || "").split(/\n\s*\n/);
+    $("#greeting").textContent = cfg.intro ? fill(cfg.intro) : lead || "";
+    $(".intro-notes .body").textContent = cfg.intro ? cfg.note : rest.join("\n\n");
+    fitTitle();
+  } else $("h1").style.fontSize = "";
+
   const total = cfg.sections.length - 1;
   const count = cfg.sections.length;
-  $("#meta").textContent = `${count} section${count === 1 ? "" : "s"} ● about ${Math.max(5, Math.round(cfg.sections.reduce((n, s) => n + s.qs.length, 0) * 0.6))} min ● * required`;
+  $("#meta").textContent = custom ? "" : `${count} section${count === 1 ? "" : "s"} ● about ${Math.max(5, Math.round(cfg.sections.reduce((n, s) => n + s.qs.length, 0) * 0.6))} min ● * required`;
   $("#sections").innerHTML = cfg.sections.map((s, si) => `
     <section class="card">
       <div class="card-head">
