@@ -435,8 +435,16 @@
         "placeholder"
       ],
       [
+        "title",
+        "Lizzy Studio | Creative Direction",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
         "intro",
-        "Hi {name}! You’ve already shared so much with me, so I’ve kept this short. These are just the last few bits I need before I start bringing Lizzy Studio to life.",
+        "Excited to get started on this with you! This questionnaire will help me better understand Lizzy Studio’s story, values and vision. Your answers will guide every creative decision in the branding process, so the final identity reflects your studio authentically. It should take about 10 to 15 minutes.",
         "",
         "",
         "",
@@ -444,55 +452,103 @@
       ],
       [
         "section",
-        "First things first",
-        "Just so your answers land in the right place.",
-        "",
-        "",
-        ""
-      ],
-      [
-        "text",
-        "Brand name",
-        "",
-        "yes",
-        "",
-        "Lizzy Studio"
-      ],
-      [
-        "email",
-        "Email",
-        "",
-        "yes",
-        "",
-        "you@lizzystudio.com"
-      ],
-      [
-        "section",
-        "The name",
-        "Where it all starts.",
+        "The brand",
+        "The story, and the name behind it.",
         "",
         "",
         ""
       ],
       [
         "textarea",
+        "What is the story behind Lizzy Studio?",
+        "Tell me how it started in 2021 and what inspired this relaunch.",
+        "yes",
+        "",
+        ""
+      ],
+      [
+        "textarea",
         "Where does the name “Lizzy” come from, and what does it mean to you?",
-        "Is it a nickname, a family name, a feeling? Tell me the story :)",
+        "Is it a nickname, a family name, a feeling? Tell me the story behind it.",
+        "yes",
+        "",
+        ""
+      ],
+      [
+        "text",
+        "If you had to describe Lizzy Studio in three words, what would they be?",
+        "Choose three words that best represent your studio.",
+        "yes",
+        "",
+        "e.g. calm, honest, elegant"
+      ],
+      [
+        "textarea",
+        "What makes Lizzy Studio different from other beauty or massage studios in Lecce?",
+        "What do you believe is your biggest point of difference?",
+        "yes",
+        "",
+        ""
+      ],
+      [
+        "section",
+        "Clients & competitors",
+        "Who you’re for, and who you stand apart from.",
+        "",
+        "",
+        ""
+      ],
+      [
+        "text",
+        "Is there a new group of clients you’d like to attract with the relaunch?",
+        "You mentioned women mainly in their 30s and 40s. Anyone else you’d like to reach in the future?",
+        "no",
+        "",
+        ""
+      ],
+      [
+        "textarea",
+        "Who are your main competitors in Lecce, and how do you differ from them?",
+        "Name a few studios or salons, and what sets you apart.",
         "yes",
         "",
         ""
       ],
       [
         "radio",
-        "When your clients say “Lizzy”, who are they talking about?",
+        "Roughly what does your signature face treatment cost?",
+        "This helps me set how premium the identity should feel.",
+        "yes",
+        "Under €50 | €50 to €80 | €80 to €120 | Over €120",
+        ""
+      ],
+      [
+        "section",
+        "Brand personality",
+        "If Lizzy Studio walked into a room.",
         "",
+        "",
+        ""
+      ],
+      [
+        "textarea",
+        "If Lizzy Studio were a person, how would you describe her personality?",
+        "Think about her character, attitude and style.",
+        "no",
+        "",
+        ""
+      ],
+      [
+        "radio",
+        "When your clients say “Lizzy”, who are they talking about?",
+        "This tells me how personal the logo should feel.",
         "yes",
         "Me | The studio | Both",
         ""
       ],
       [
         "section",
-        "Your work & your clients",
+        "Treatments & experience",
         "The heart of what you do.",
         "",
         "",
@@ -500,8 +556,16 @@
       ],
       [
         "textarea",
-        "Describe your signature face treatment in a few lines 🙌",
-        "How does it feel for the client, and what makes your technique yours?",
+        "Which treatment best represents your studio?",
+        "The one you’d most like people to know you for, and how it feels for the client.",
+        "yes",
+        "",
+        ""
+      ],
+      [
+        "textarea",
+        "What should clients remember after leaving Lizzy Studio?",
+        "Beyond the treatment itself, the feeling you want them to take home.",
         "yes",
         "",
         ""
@@ -509,49 +573,25 @@
       [
         "textarea",
         "What do clients usually say right after a treatment?",
-        "Their actual words if you remember them. These often make the best taglines.",
+        "Their actual words, if you remember them.",
         "no",
         "",
         ""
       ],
       [
-        "radio",
-        "Roughly what does your signature treatment cost?",
-        "",
-        "yes",
-        "Under €50 | €50 to €80 | €80 to €120 | Over €120",
-        ""
-      ],
-      [
-        "radio",
-        "Which language do most of your clients speak?",
-        "",
-        "yes",
-        "Mostly Italian | Mostly English | Both",
-        ""
-      ],
-      [
         "section",
-        "The look",
-        "Pulling all your references together.",
+        "Visual identity",
+        "Colours, feelings, references. The fun part.",
         "",
         "",
         ""
       ],
       [
-        "radio",
-        "Which line feels most like Lizzy Studio?",
-        "",
+        "textarea",
+        "What do you want your new logo to achieve?",
+        "e.g. feel like a place rather than a person, stand out from other studios, feel premium but welcoming.",
         "yes",
-        "Healthy ageing is the new anti-ageing | A place to be myself | A moment of calm before the yes | Other",
-        ""
-      ],
-      [
-        "radio",
-        "In your first brief you said no pink, but dusty pink shows up in your references. How should we use it?",
         "",
-        "yes",
-        "As a main colour | As a soft supporting tone next to the merlot | Leave it out",
         ""
       ],
       [
@@ -563,32 +603,88 @@
         ""
       ],
       [
+        "radio",
+        "In your first brief you said no pink, but dusty pink shows up in your references. How should we use it?",
+        "",
+        "yes",
+        "As a main colour | As a soft supporting tone next to the merlot | Leave it out",
+        ""
+      ],
+      [
         "text",
-        "Any colours, shapes or symbols you never want to see in your brand?",
-        "Hands and flowers are already out 😄",
+        "Are there any colours or symbols you do NOT want to use?",
+        "Hands and flowers are already out.",
         "no",
         "",
         ""
       ],
       [
+        "radio",
+        "Which line feels most like Lizzy Studio as a tagline?",
+        "",
+        "yes",
+        "Healthy ageing is the new anti-ageing | A place to be myself | A moment of calm before the yes | Other",
+        ""
+      ],
+      [
+        "radio",
+        "Should the tagline appear with your logo across all of your branding?",
+        "",
+        "yes",
+        "Yes | No | Other",
+        ""
+      ],
+      [
         "section",
-        "Where it lives",
-        "So every piece works in real life, not just on screen.",
+        "Brand applications",
+        "Where the identity will live.",
         "",
         "",
         ""
       ],
       [
         "checkboxes",
-        "Where will your logo appear?",
+        "Where will the new identity be used?",
         "",
         "yes",
-        "Door or window | Inside walls | Tea cups | Price list | Gift cards | Towels or linens | Instagram | Other",
+        "Door or window signage | Inside walls | Tea cups | Price list | Gift cards | Towels or linens | Instagram | Website | Other",
+        ""
+      ],
+      [
+        "radio",
+        "Which language should the brand speak?",
+        "",
+        "yes",
+        "English only | Italian only | Both",
+        ""
+      ],
+      [
+        "section",
+        "The relaunch",
+        "What’s new about this chapter.",
+        "",
+        "",
+        ""
+      ],
+      [
+        "textarea",
+        "What makes the new Lizzy Studio different from the studio before your break?",
+        "Tell me what’s new or changing with this relaunch.",
+        "yes",
+        "",
+        ""
+      ],
+      [
+        "textarea",
+        "What feeling do you want people to have when they first see the new Lizzy Studio?",
+        "Describe the first impression you want the new identity to create.",
+        "yes",
+        "",
         ""
       ],
       [
         "text",
-        "Will anyone else give feedback or approve the designs?",
+        "Will anyone else give feedback on or approve the designs?",
         "",
         "yes",
         "",
@@ -604,17 +700,9 @@
       ],
       [
         "textarea",
-        "Is there anything else you’d like me to know that’ll help me create a stronger identity for you? :)",
-        "Ideas, worries, half-formed thoughts. All of it helps.",
+        "Is there anything else you’d like me to know that will help me create a stronger identity for Lizzy Studio?",
+        "Share any additional thoughts, ideas or information you think is important.",
         "no",
-        "",
-        ""
-      ],
-      [
-        "text",
-        "Would you be open to introducing me to one or two founders in your network who might need branding or packaging design? :)",
-        "If someone could use my services, an intro would mean a lot. I’d also be happy to offer them a special rate on their first project as a thank you!",
-        "yes",
         "",
         ""
       ]
