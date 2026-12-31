@@ -15,22 +15,28 @@
   .top h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(76px, 11vw, 210px); line-height: .88; margin-top: clamp(28px, 3vw, 48px); }
   .top h1 span { color: var(--pink); }
   .top .mono { color: rgba(255,255,255,.55); }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 0 clamp(20px, 4vw, 56px) 56px; margin-top: calc(-1 * clamp(70px, 8vw, 110px)); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 0 clamp(20px, 4vw, 56px) 56px; margin-top: calc(-1 * clamp(70px, 8vw, 110px)); }
   .tool { background: var(--white); border-radius: 24px; padding: clamp(22px, 2.6vw, 36px); color: var(--ink); text-decoration: none; display: flex; flex-direction: column; gap: 16px; border: 1.5px solid transparent; transition: border-color .25s, transform .35s cubic-bezier(.2,.75,.2,1); }
   .tool:hover, .tool:focus-visible { border-color: var(--pink); transform: translateY(-4px); }
   .tool .mono { color: var(--pink); }
-  .tool h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(46px, 5vw, 76px); line-height: .92; }
+  .tool h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(42px, 4vw, 68px); line-height: .92; }
   .tool p { color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 34em; }
   .tool .btn { align-self: flex-start; background: var(--ink); color: var(--white); margin-top: auto; transition: background .2s; } .tool:hover .btn { background: var(--pink); }
   .art { height: 190px; background: var(--mist); border-radius: 16px; padding: 22px; display: grid; overflow: hidden; }
   .art.q { gap: 10px; align-content: center; } .art.q i { display: block; height: 30px; border-radius: 10px; background: var(--white); transition: width .6s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--i) * .05s); }
   .art.q i:nth-child(1) { width: 62%; } .art.q i:nth-child(2) { width: 88%; } .art.q i:nth-child(3) { width: 40%; background: var(--blush); }
   .tool:hover .art.q i:nth-child(1) { width: 84%; } .tool:hover .art.q i:nth-child(2) { width: 58%; } .tool:hover .art.q i:nth-child(3) { width: 72%; }
-  .art.m { grid-template-columns: repeat(2, 146px); justify-content: center; gap: 26px; } .art.m div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; aspect-ratio: 1; }
+  .art.m { grid-template-columns: repeat(2, minmax(0, 146px)); justify-content: center; align-items: center; gap: clamp(12px, 1.6vw, 26px); } .art.m div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; aspect-ratio: 1; }
   .art.m i { border-radius: 6px; background: var(--white); transition: background .4s; transition-delay: calc(var(--i, 0) * .06s); } .art.m i:nth-child(5) { background: var(--pink); } .art.m div + div i:nth-child(5) { background: var(--ink); }
   .tool:hover .art.m i:nth-child(3n + 1) { background: var(--blush); } .tool:hover .art.m i:nth-child(4n) { background: #d6d6d6; }
+  .art.r { place-items: center; position: relative; } .art.r i { position: absolute; border-radius: 50%; }
+  .art.r .c { width: var(--d); height: var(--d); left: calc(50% - var(--d) / 2); top: calc(50% - var(--d) / 2); border: 1.5px solid rgba(0,0,0,.14); }
+  .art.r .hand { width: 150px; height: 150px; left: calc(50% - 75px); top: calc(50% - 75px); background: conic-gradient(rgba(221,115,153,0) 72%, rgba(221,115,153,.55)); animation: sweep 5s linear infinite; }
+  .art.r .p { width: 11px; height: 11px; background: var(--pink); left: calc(50% + var(--x)); top: calc(50% + var(--y)); transition: transform .4s; transition-delay: calc(var(--i) * .08s); } .tool:hover .art.r .p { transform: scale(1.6); }
+  @keyframes sweep { to { transform: rotate(1turn); } }
+  @media (max-width: 1000px) { .cards { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .art.m { grid-template-columns: repeat(2, minmax(0, 130px)); gap: 16px; padding: 22px 12px; align-items: center; } }
-  @media (prefers-reduced-motion: reduce) { .tool, .tool * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .tool, .tool * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -38,6 +44,7 @@
 <main class="cards">
   <a class="tool" href="builder.html"><div class="art q" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div><span class="mono">Tool 01</span><h2>Questionnaire builder</h2><p>One form per client, and every answer in one place.</p><span class="btn">Open</span></a>
   <a class="tool" href="moodboard-builder.html"><div class="art m" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="mono">Tool 02</span><h2>Moodboard builder</h2><p>Two concepts per client. Drop in an Illustrator PDF and send the link.</p><span class="btn">Open</span></a>
+  <a class="tool" href="https://client-radar-five.vercel.app/"><div class="art r" aria-hidden="true"><i class="hand"></i><i class="c" style="--d:150px"></i><i class="c" style="--d:92px"></i><i class="c" style="--d:34px"></i><i class="p" style="--x:32px;--y:-46px;--i:0"></i><i class="p" style="--x:-56px;--y:4px;--i:1"></i><i class="p" style="--x:18px;--y:28px;--i:2"></i></div><span class="mono">Tool 03</span><h2>Client Radar</h2><p>Finds new clients, writes the pitch and keeps the follow-ups going.</p><span class="btn">Open</span></a>
 </main>
 </body>
 </html>

@@ -1,8 +1,9 @@
 # Raghavvv studio tools
 
-Open [`/studio.html`](https://raghavvvdesign.github.io/Client-Questionnaire/studio.html): the home of both tools.
+Open [`/studio.html`](https://raghavvvdesign.github.io/Client-Questionnaire/studio.html): the home of all three tools.
 - **Questionnaire builder** (`builder.html`): makes the forms clients fill in (`index.html`). Details below.
 - **Moodboard builder** (`moodboard-builder.html`): makes the creative direction page clients look at (`moodboard.html?b=<id>`).
+- **Client Radar**: its own app and repo ([Client-Radar](https://github.com/raghavvvdesign/Client-Radar)), linked from here.
 
 ## Moodboard builder
 
