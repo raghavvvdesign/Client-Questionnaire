@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Creative Direction | Raghav Goyal</title>
 <meta name="description" content="Two creative directions for your brand." />
+<meta name="theme-color" content="#000000" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,126 +15,144 @@
   @font-face { font-family: "Neue Haas Grotesk"; src: url("fonts/NeueHaasGrotesk-Roman.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Neue Haas Grotesk"; src: url("fonts/NeueHaasGrotesk-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
   :root {
-    --white: #FFFFFF; --pink: #DD7399; --blush: #E5AED1; --mist: #EDEDED; --ink: #000000; --muted: rgba(0,0,0,.55);
+    --white: #FFFFFF; --pink: #DD7399; --blush: #E5AED1; --mist: #EDEDED; --ink: #000000;
     --sans: "Neue Haas Grotesk", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
     --display: "League Gothic", Impact, sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "PT Mono", ui-monospace, monospace;
-    --pad: clamp(20px, 4vw, 64px); --ease: cubic-bezier(.2,.75,.2,1);
+    --pad: clamp(20px, 4vw, 64px); --air: clamp(88px, 11vw, 176px); --ease: cubic-bezier(.2,.75,.2,1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { background: var(--mist); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; background: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { background: var(--ink); color: var(--white); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
   ::selection { background: var(--pink); color: var(--white); }
-  .mono { font-family: var(--mono); font-size: 12px; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; }
-  h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .9; overflow-wrap: anywhere; }
-  .progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--pink); transform: scaleX(0); transform-origin: 0 50%; z-index: 20; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+  .mono { font-family: var(--mono); font-size: 12px; line-height: 1.6; letter-spacing: .08em; text-transform: uppercase; }
+  h1, h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .95; letter-spacing: .005em; }
+  h1 em, h2 em { font-style: normal; color: var(--pink); }
+  .progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--pink); transform: scaleX(0); transform-origin: 0 50%; z-index: 20; }
+
+  /* One black page; every section shares the same edges and the same air */
+  section { padding: var(--air) max(var(--pad), calc((100% - 1360px) / 2)); position: relative; }
+  .h { font-size: clamp(38px, 4.2vw, 64px); }
 
   /* Cover */
-  .cover { background: var(--ink); color: var(--white); min-height: 100vh; min-height: 100svh; padding: 28px var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
-  .is-preview .cover { min-height: 720px; }
+  .cover { min-height: 100vh; min-height: 100svh; padding-block: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; overflow: hidden; }
+  .is-preview .cover { min-height: 640px; }
+  .cover > * { position: relative; z-index: 1; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
   .row3 > :nth-child(2) { text-align: center; } .row3 > :nth-child(3) { text-align: right; }
   .cover .top { color: rgba(255,255,255,.6); } .cover .top b { font-weight: 400; color: var(--blush); }
-  .cover h1 { font-size: min(25vw, 400px, calc(88vw / (var(--w) * .385))); /* --w: longest word, so it never breaks */ line-height: .84; }
-  .cover h1 em { font-style: normal; color: var(--pink); }
+  .cover h1 { font-size: min(clamp(64px, 9vw, 148px), calc(86vw / (var(--w) * .4))); /* --w: longest word, so it never breaks */ display: flex; flex-wrap: wrap; justify-content: center; column-gap: .22em; text-align: center; pointer-events: none; }
   .cover .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-  .cover .foot p { color: rgba(255,255,255,.7); } .cover .foot b { font-weight: 400; color: var(--white); }
-  .scroll { display: inline-flex; align-items: center; gap: 10px; color: var(--blush); text-decoration: none; }
+  .cover .foot p { color: rgba(255,255,255,.6); } .cover .foot b { font-weight: 400; color: var(--white); }
+  .scroll { display: inline-flex; align-items: center; gap: 10px; color: var(--blush); }
   .scroll i { width: 1px; height: 34px; background: var(--blush); transform-origin: 50% 0; animation: drip 2.4s var(--ease) infinite; }
   @keyframes drip { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  .cover .trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .trail img { position: absolute; left: 0; top: 0; width: clamp(110px, 12vw, 200px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; opacity: 0; will-change: transform, opacity; }
 
-  /* Half mist, half black */
-  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 78vh; }
-  .split > div { padding: clamp(56px, 8vw, 120px) var(--pad); position: relative; }
-  .split h2 { font-size: clamp(60px, 7.6vw, 124px); }
-  .split .dark { background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: space-between; gap: 56px; }
-  .copy { font-family: var(--mono); font-size: clamp(16px, 1.5vw, 21px); line-height: 1.6; max-width: 34em; color: rgba(255,255,255,.88); white-space: pre-line; text-wrap: pretty; }
-  .num { font-family: var(--display); font-size: clamp(64px, 7vw, 110px); line-height: .8; align-self: flex-end; }
-  .tag { display: inline-block; background: var(--blush); color: var(--ink); padding: 8px 14px; font-weight: 500; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.01em; }
+  /* Heading on the left, words on the right */
+  .duo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; }
+  .copy { font-size: clamp(20px, 1.75vw, 26px); line-height: 1.5; letter-spacing: -.01em; max-width: 32em; white-space: pre-line; text-wrap: pretty; }
+  .live .copy .w { opacity: .2; transition: opacity .35s; } .live .copy .w.on { opacity: 1; }
+  .tag { display: inline-block; background: var(--blush); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
+  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
+  .groups ul { list-style: none; margin-top: 18px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,.75); display: grid; gap: 8px; }
+  .groups li { display: grid; grid-template-columns: 18px 1fr; } .groups li::before { content: "•"; color: var(--pink); }
 
-  /* What we learned */
-  .learned { background: var(--ink); color: var(--white); padding: clamp(64px, 9vw, 140px) var(--pad); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; border-top: 1px solid #1f1f1f; }
-  .learned h2 { font-family: var(--serif); font-style: italic; text-transform: none; font-size: clamp(56px, 6.4vw, 104px); line-height: .98; letter-spacing: -.02em; }
-  .learned .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
-  .learned ul { list-style: none; margin-top: 20px; font-family: var(--mono); font-size: 16px; line-height: 1.5; color: rgba(255,255,255,.85); display: grid; gap: 8px; }
-  .learned li { display: grid; grid-template-columns: 18px 1fr; } .learned li::before { content: "•"; color: var(--pink); }
+  .table { margin-top: 56px; border-top: 1px solid rgba(255,255,255,.22); }
+  .table a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px; gap: 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.22); text-decoration: none; font-size: 17px; transition: padding .5s var(--ease), color .3s; }
+  .table a span:nth-child(2) { color: var(--blush); }
+  .table a i { font-style: normal; color: var(--pink); transition: transform .5s var(--ease); }
+  .table a:hover { padding-left: 14px; color: var(--pink); } .table a:hover i { transform: translateY(4px); }
 
-  /* Direction / positioning */
-  .table { font-family: var(--mono); font-size: clamp(14px, 1.3vw, 18px); max-width: 44em; margin-top: 40px; }
-  .table .th, .table .tr { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; }
-  .table .th { border-block: 1px solid rgba(255,255,255,.6); text-transform: uppercase; }
-  .table .tr { border-bottom: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.55); }
-  .table .tr span:last-child { color: var(--blush); text-align: right; }
-
-  .band { padding: clamp(80px, 13vw, 200px) var(--pad); }
-  .band h2 { font-size: clamp(84px, 17vw, 290px); line-height: .86; }
-  .band h2 em { font-style: normal; color: var(--pink); }
+  /* The loose pile that sorts itself into two directions */
+  .sort { padding: 0; }
+  .live .sort.has { height: 260vh; }
+  .stage { height: 100vh; height: 100svh; min-height: 520px; max-height: 1100px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: clamp(72px, 12vh, 130px) var(--pad) clamp(40px, 8vh, 90px); overflow: hidden; position: relative; }
+  .is-preview .stage { height: 640px; }
+  .live .stage { position: sticky; top: 0; }
+  .sort:not(.has) .stage { height: auto; min-height: 0; padding-block: var(--air); }
+  .stage h2 { text-align: center; }
+  .pile { position: absolute; left: 50%; top: 53%; }
+  .pile img { position: absolute; left: 0; top: 0; object-fit: cover; border-radius: 14px; background: #1b1b1b; box-shadow: 0 14px 40px rgba(0,0,0,.45); will-change: transform; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 1100px); text-align: center; }
+  .sides a { text-decoration: none; justify-self: center; padding: 8px 12px; } .sides b { display: block; font-weight: 400; color: var(--pink); }
+  .stage.tall .sides { position: absolute; inset: 0; width: auto; display: block; }
+  .stage.tall .sides a { position: absolute; left: 0; right: 0; top: calc(53% + var(--y)); }
+  .sides a:hover b { color: var(--blush); }
 
   /* Concept */
-  .concept { padding: clamp(32px, 4vw, 64px) var(--pad) clamp(64px, 8vw, 120px); border-top: 1px solid rgba(0,0,0,.1); }
-  .concept .big { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-  .concept .big h2 { font-size: clamp(92px, 16vw, 300px); line-height: .84; white-space: nowrap; }
-  .rec { background: var(--pink); color: var(--white); border-radius: 999px; padding: 10px 18px; margin-top: 14px; white-space: nowrap; }
-  .concept .cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(20px, 2.4vw, 40px); margin-top: clamp(20px, 2.6vw, 40px); align-items: start; }
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, .7vw, 10px); }
-  .tile { aspect-ratio: 1; border: 0; padding: 0; border-radius: clamp(8px, 1vw, 14px); overflow: hidden; background: var(--white); display: block; width: 100%; font: inherit; }
+  .concept { --on: var(--white); overflow: hidden; isolation: isolate; color: var(--on); transition: color .5s; padding-block: clamp(56px, 5vw, 80px) clamp(72px, 8vw, 128px); }
+  .flood { position: absolute; inset: 0; z-index: -1; }
+  .concept .big { display: flex; align-items: center; gap: 14px 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 3vw, 44px); }
+  .concept .big h2 { font-size: clamp(46px, 5.2vw, 80px); }
+  .rec { background: var(--pink); color: var(--white); border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
+  .hint { margin-left: auto; opacity: .65; }
+  /* Pictures and card always start and end on the same lines */
+  .cols { display: grid; grid-template-columns: minmax(0, min(50%, max(440px, 100vh - 250px))) minmax(0, 1fr); /* the whole grid fits on a laptop screen */ gap: clamp(20px, 2.4vw, 36px); align-items: stretch; }
+  .cols > div { display: grid; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(6px, .7vw, 10px); perspective: 1200px; }
+  .tile { aspect-ratio: 1; min-height: 100%; border: 0; padding: 0; border-radius: clamp(8px, 1vw, 14px); overflow: hidden; background: #1b1b1b; display: block; width: 100%; font: inherit; position: relative; }
   button.tile { cursor: zoom-in; }
-  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s var(--ease); }
-  button.tile:hover img { transform: scale(1.05); }
-  button.tile:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
-  .tile.pal { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
-  .sw { position: relative; } .sw:only-child, .sw:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
+  button.tile:hover img { transform: scale(1.07); }
+  .tile.pal { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; z-index: 2; }
+  .sw { position: relative; border: 0; font: inherit; color: inherit; min-width: 0; } .sw:only-child, .sw:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  button.sw { cursor: pointer; } button.sw:focus-visible { outline-offset: -4px; }
   .sw span { position: absolute; left: 8px; bottom: 6px; font-family: var(--mono); font-size: 10px; opacity: 0; transition: opacity .3s; }
-  .tile.pal:hover .sw span { opacity: .85; }
-  .info { background: var(--white); border-radius: 24px; padding: clamp(22px, 2.6vw, 44px); display: flex; flex-direction: column; gap: 26px; }
-  .info h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(38px, 4vw, 64px); line-height: .95; overflow-wrap: anywhere; }
-  .info .desc { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; color: var(--muted); text-wrap: pretty; white-space: pre-line; }
-  .traits { display: grid; gap: 26px; margin-top: 6px; }
-  .trait p { font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.01em; margin-bottom: 12px; }
-  .track { position: relative; height: 16px; background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)) center / 100% 1.5px no-repeat, repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 4)); }
-  .track i { position: absolute; top: 50%; left: var(--v); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--pink); }
+  .sw:hover span, .sw[aria-pressed=true] span { opacity: .9; }
+  .sw[aria-pressed=true]::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .info { background: var(--white); color: var(--ink); border-radius: clamp(14px, 1.7vw, 24px); padding: clamp(24px, 2.8vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+  .info h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 2.9vw, 44px); line-height: 1; overflow-wrap: anywhere; }
+  .info .desc { font-size: clamp(16px, 1.15vw, 17px); line-height: 1.55; color: rgba(0,0,0,.62); text-wrap: pretty; white-space: pre-line; margin-top: 16px; }
+  .traits { display: grid; gap: clamp(18px, 1.9vw, 28px); }
+  .trait p { font-size: 16px; letter-spacing: -.01em; margin-bottom: 8px; }
+  .track { position: relative; height: 14px; background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)) center / 100% 1.5px no-repeat, repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 4)); }
+  .track i { position: absolute; top: 50%; left: var(--v); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--pink); }
 
-  .thanks { background: var(--ink); color: var(--white); padding: clamp(80px, 12vw, 180px) var(--pad) 32px; }
-  .thanks h2 em { font-style: normal; color: var(--pink); }
-  .thanks h2 { font-size: min(max(20vw, 96px), 340px, calc(88vw / (var(--w) * .385))); line-height: .84; }
-  .thanks .lead { font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3vw, 46px); color: var(--blush); margin-top: 24px; line-height: 1.15; }
-  .thanks .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: clamp(72px, 10vw, 150px); color: rgba(255,255,255,.6); }
+  .thanks { padding-bottom: 32px; text-align: center; }
+  .thanks h2 { font-size: min(clamp(72px, 9vw, 148px), calc(86vw / (var(--c) * .4))); white-space: nowrap; line-height: 1; }
+  .thanks h2 .l { display: inline-block; transform-origin: 50% 88%; transform: scaleY(var(--s, 1)); }
+  .live .thanks h2 .l { transition: transform .35s var(--ease); }
+  .thanks .lead { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2vw, 30px); color: var(--blush); margin-top: 16px; line-height: 1.25; text-wrap: balance; }
+  .thanks .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: var(--air); color: rgba(255,255,255,.6); }
   .thanks a { color: var(--white); text-underline-offset: 3px; }
 
-  /* Full-size picture */
+  /* Full-size picture: the tile itself grows into it */
   dialog { border: 0; padding: 0; background: none; margin: auto; max-width: 92vw; max-height: 90vh; outline: none; }
-  dialog::backdrop { background: rgba(0,0,0,.86); }
-  dialog img { display: block; width: min(92vw, 88vh); height: min(88vh, 92vw); object-fit: contain; cursor: zoom-out; }
-  dialog[open] img { animation: pop .45s var(--ease); }
-  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
+  dialog::backdrop { background: rgba(0,0,0,.88); }
+  dialog img { display: block; width: min(92vw, 88vh); height: min(88vh, 92vw); object-fit: contain; cursor: zoom-out; outline: none; }
+  ::view-transition-group(pic) { animation-duration: .5s; animation-timing-function: var(--ease); }
+  ::view-transition-old(pic), ::view-transition-new(pic) { height: 100%; object-fit: contain; }
 
-  .state { min-height: 100vh; background: var(--ink); color: var(--white); display: grid; place-content: center; text-align: center; gap: 16px; padding: 24px; }
-  .state h1 { font-size: clamp(64px, 12vw, 160px); } .state p { color: var(--blush); font-family: var(--serif); font-style: italic; font-size: 24px; }
+  .state { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 16px; padding: 24px; }
+  .state h1 { font-size: clamp(48px, 7vw, 96px); } .state p { color: var(--blush); font-family: var(--serif); font-style: italic; font-size: 24px; }
 
-  /* ---------- Motion: things arrive once, softly, as you reach them ---------- */
+  /* ---------- Motion: things arrive once, as you reach them ---------- */
   .ln { display: block; overflow: hidden; padding: .06em .04em .02em 0; margin-top: -.06em; }
   .ln > span { display: inline-block; }
   .motion .ln > span { transform: translateY(108%); transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * .09s); }
   .motion .rv { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * .08s); }
-  .motion .tile { opacity: 0; transform: translateY(18px) scale(.97); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * .07s); }
-  .motion .sw { transform: scaleY(0); transform-origin: 50% 100%; transition: transform .7s var(--ease); transition-delay: calc(.35s + var(--i, 0) * .07s); }
-  .motion .track { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.1s var(--ease); transition-delay: calc(.15s + var(--i, 0) * .12s); }
-  .motion .track i { left: 0; transition: left 1.5s var(--ease); transition-delay: calc(.35s + var(--i, 0) * .12s); }
-  .motion .in .ln > span, .motion .in .rv, .motion .rv.in { transform: none; opacity: 1; }
-  .motion .in .tile { transform: none; opacity: 1; }
-  .motion .in .sw { transform: none; }
+  /* Pictures start stacked on the palette in the middle and deal themselves out */
+  .motion .tile:not(.pal) { transform: translate(calc((1 - var(--x)) * 104%), calc((1 - var(--y)) * 104%)) rotate(calc((var(--x) - var(--y)) * 9deg)) scale(.86); transition: transform 1.2s cubic-bezier(.2,1.1,.3,1); transition-delay: calc(.25s + var(--i, 0) * .06s); }
+  .motion .tile.pal { transform: scale(.4) rotate(-14deg); opacity: 0; transition: transform .9s cubic-bezier(.2,1.3,.4,1), opacity .4s; }
+  .motion .cols > div:not(.in) .tile:not(.pal) { opacity: 0; }
+  .motion .track { clip-path: inset(-10px 100% -10px -10px); transition: clip-path 1.1s var(--ease); transition-delay: calc(.3s + var(--i, 0) * .12s); }
+  .motion .track i { left: 0; transition: left 1.6s cubic-bezier(.3,1.35,.5,1); transition-delay: calc(.5s + var(--i, 0) * .12s); }
+  .motion .in .ln > span, .motion .in .rv { transform: none; opacity: 1; }
+  .motion .in .tile.tile { transform: none; opacity: 1; }
   .motion .in .track { clip-path: inset(-10px -10px -10px -10px); }
   .motion .in .track i { left: var(--v); }
-  @media (prefers-reduced-motion: reduce) { .scroll i { animation: none; } .tile img { transition: none; } dialog[open] img { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .scroll i { animation: none; } .tile img, .table a, .table a i, .concept { transition: none; } }
 
-  @media (max-width: 860px) {
-    .split { grid-template-columns: 1fr; min-height: 0; }
-    .split > div:first-child { padding-bottom: 40px; } .split .dark { padding-top: 44px; padding-bottom: 32px; gap: 40px; }
-    .learned { grid-template-columns: 1fr; gap: 44px; }
-    .concept .cols { grid-template-columns: 1fr; }
-    .concept .big h2 { font-size: 26vw; } .concept .big { flex-direction: column-reverse; gap: 12px; } .rec { margin: 0; }
-    .cover h1 { font-size: min(36vw, calc(88vw / (var(--w) * .385))); }
+  @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .duo { grid-template-columns: 1fr; }
+    .hint { margin-left: 0; width: 100%; }
   }
-  @media (max-width: 480px) { .learned .groups { grid-template-columns: 1fr; gap: 40px; } .info { border-radius: 20px; } .sw span { display: none; } }
+  @media (max-width: 480px) { .groups { grid-template-columns: 1fr; gap: 36px; } .sw span { display: none; } .table a { font-size: 16px; gap: 12px; } }
 </style>
 </head>
 <body>
@@ -157,15 +176,21 @@ const isDark = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 
 const lines = (list) => list.map((l, i) => `<span class="ln" style="--i:${i}"><span>${l}</span></span>`).join("");
 const longest = (t) => Math.max(...t.split(/[\s|]+/).map((w) => w.length), 4);
 const twoTone = (t) => { const [a, b] = String(t).split("|").map((s) => s.trim()); return lines([a && esc(a), b && `<em>${esc(b)}</em>`].filter(Boolean)); };
+// The sign-off stays on one line, letter by letter so it can stretch
+const oneLine = (t) => {
+  const [a, b] = t.split("|").map((x) => x.trim().replace(/\s+/g, " ")), full = [a, b].filter(Boolean).join(" ");
+  const ls = (x) => [...x].map((ch) => (ch === " " ? "&nbsp;" : `<span class="l">${esc(ch)}</span>`)).join("");
+  return `<h2 aria-label="${esc(full)}" style="--c:${Math.max(full.length, 6)}"><span aria-hidden="true">${ls(a)}${a && b ? "&nbsp;" : ""}${b ? `<em>${ls(b)}</em>` : ""}</span></h2>`;
+};
 
 function view(b) {
   const c = b.client || {};
   const T = (s) => String(s || "").trim().replaceAll("{brand}", c.brand || "your brand");
-  let n = 1;
   const out = [];
   const add = (key, html) => out.push(html.replace("<section", `<section data-k="${key}"`));
 
   add("client", `<section class="cover">
+    <div class="trail" aria-hidden="true"></div>
     <div class="row3 mono top rv"><span><b>${esc(c.brand)}</b></span><span>${esc(b.version)}</span><span>${esc(b.year)}</span></div>
     <h1 style="--w:${longest(T(b.cover?.title) || "Direction")}">${twoTone(T(b.cover?.title) || "Creative | Direction")}</h1>
     <div class="foot mono">
@@ -174,24 +199,27 @@ function view(b) {
       <span class="scroll rv" style="--i:6"><i></i>Scroll</span>
     </div></section>`);
 
-  const split = (key, heading, left, right) => add(key, `<section class="split">
-    <div><h2>${lines(heading)}</h2>${left}</div>
-    <div class="dark"><div>${right}</div><span class="num rv" style="--i:3">${pad(++n)}</span></div></section>`);
+  // In the live page each word lights up as you scroll past it
+  const words = (t) => esc(t).split(/(\s+)/).map((w) => (/\S/.test(w) ? `<span class="w">${w}</span>` : w)).join("");
+  const copy = (t) => `<p class="copy">${words(t)}</p>`;
+  const duo = (key, heading, right, under = "") => add(key, `<section class="duo"><div><h2 class="h">${lines(heading)}</h2>${under}</div><div>${right}</div></section>`);
 
-  if (T(b.overview?.text)) split("overview", ["Project", "overview"], "", `<p class="copy rv" style="--i:1">${esc(T(b.overview.text))}</p>`);
+  if (T(b.overview?.text)) duo("overview", ["Project", "overview"], copy(T(b.overview.text)));
 
   const groups = (b.learned || []).filter((g) => (g.items || []).some((i) => i.trim()));
-  if (groups.length) { n++; add("learned", `<section class="learned"><h2>${lines(["What we", "learned"])}</h2><div class="groups">
+  if (groups.length) duo("learned", ["What we", "learned"], `<div class="groups">
     ${groups.map((g, i) => `<div class="rv" style="--i:${i + 1}">${g.title ? `<span class="tag">${esc(g.title)}</span>` : ""}<ul>${g.items.filter((x) => x.trim()).map((x) => `<li><span>${esc(T(x))}</span></li>`).join("")}</ul></div>`).join("")}
-  </div></section>`); }
+  </div>`);
 
   const concepts = (b.concepts || []).slice(0, 2);
-  const rows = concepts.filter((x) => T(x.position) && (x.short || x.name));
-  if (T(b.framework?.text) || rows.length) split("framework", ["Creative", "direction", "framework"], "", `${T(b.framework?.text) ? `<p class="copy rv" style="--i:1">${esc(T(b.framework.text))}</p>` : ""}
-    ${rows.length ? `<div class="table"><div class="th rv" style="--i:2"><span>Direction</span><span>Positioning</span></div>${rows.map((x, i) => `<div class="tr rv" style="--i:${i + 3}"><span>${esc(x.short || x.name)}</span><span>${esc(T(x.position))}</span></div>`).join("")}</div>` : ""}`);
+  const nameOf = (x, k) => x.name || x.short || `Concept ${pad(k + 1)}`;
+  const rows = concepts.map((x, k) => ({ x, k })).filter(({ x }) => T(x.position) && (x.short || x.name));
+  if (T(b.framework?.text) || rows.length) duo("framework", ["Creative", "direction", "framework"], `${T(b.framework?.text) ? copy(T(b.framework.text)) : ""}
+    ${rows.length ? `<div class="table rv" style="--i:2">${rows.map(({ x, k }) => `<a href="#concept${k}"><span>${esc(x.short || x.name)}</span><span>${esc(T(x.position))}</span><i aria-hidden="true">↓</i></a>`).join("")}</div>` : ""}`);
 
-  n++;
-  add("moodboards", `<section class="band"><h2>${lines(["The two", "<em>moodboards</em>"])}</h2></section>`);
+  const pile = concepts.flatMap((x, k) => (x.tiles || []).filter(Boolean).slice(0, 5).map((t) => `<img src="${esc(pic(t))}" alt="" data-side="${k}" />`));
+  add("moodboards", `<section class="sort${pile.length ? " has" : ""}"><div class="stage"><h2 class="h">${lines(["The two <em>moodboards</em>"])}</h2>
+    ${pile.length ? `<div class="pile" aria-hidden="true">${pile.join("")}</div><div class="sides mono">${concepts.map((x, k) => `<a href="#concept${k}"><b>Concept ${pad(k + 1)}</b>${x.name || x.short ? esc(nameOf(x, k)) : ""}</a>`).join("")}</div>` : ""}</div></section>`);
 
   concepts.forEach((x, k) => {
     const label = x.name || `Concept ${pad(k + 1)}`;
@@ -199,50 +227,153 @@ function view(b) {
       ? `<button class="tile" data-zoom="${esc(pic(t))}" aria-label="${esc(`${label}, picture ${i + 1}. Open full size`)}"><img src="${esc(pic(t))}" alt="" decoding="async" /></button>`
       : `<div class="tile"></div>`);
     const colors = x.palette?.length ? x.palette : [null];
-    tiles.splice(4, 0, `<div class="tile pal" role="img" aria-label="Colour palette: ${esc(colors.filter(isHex).join(", ") || "to come")}">${colors.map((h, i) => `<div class="sw" style="--i:${i};${isHex(h) ? `background:${h};color:${isDark(h) ? "#fff" : "#000"}` : ""}">${isHex(h) ? `<span>${h}</span>` : ""}</div>`).join("")}</div>`);
+    tiles.splice(4, 0, `<div class="tile pal" role="group" aria-label="Colour palette: ${esc(colors.filter(isHex).join(", ") || "to come")}">${colors.map((h) => isHex(h) ? `<button class="sw" data-paint="${h}" aria-pressed="false" aria-label="Try ${h} as the background" style="background:${h};color:${isDark(h) ? "#fff" : "#000"}"><span>${h}</span></button>` : `<div class="sw"></div>`).join("")}</div>`);
     const traits = (x.traits || []).filter((t) => t.label.trim());
-    add("concept" + k, `<section class="concept">
-      <div class="big"><h2>${lines([`Concept ${pad(k + 1)}`])}</h2>${x.recommended ? `<span class="rec mono rv" style="--i:4">★ Recommended</span>` : ""}</div>
-      <div class="cols"><div class="tiles">${tiles.map((t, i) => t.replace(/class="tile( pal)?"/, `$& style="--i:${i}"`)).join("")}</div>
-      ${x.name || T(x.desc) || traits.length ? `<div class="info rv" style="--i:2">${x.name ? `<h3>${esc(x.name)}</h3>` : ""}${T(x.desc) ? `<p class="desc">${esc(T(x.desc))}</p>` : ""}
-        ${traits.length ? `<div class="traits">${traits.map((t, i) => `<div class="trait"><p>${esc(t.label)}</p><div class="track" role="img" aria-label="${esc(t.label)}: ${+t.value} out of 100" style="--v:${+t.value}%;--i:${i}"><i></i></div></div>`).join("")}</div>` : ""}</div>` : ""}
+    const card = x.name || T(x.desc) || traits.length;
+    add("concept" + k, `<section class="concept" id="concept${k}"><div class="flood"></div>
+      <div class="big"><h2>${lines([`Concept ${pad(k + 1)}`])}</h2>${x.recommended ? `<span class="rec mono rv" style="--i:4">★ Recommended</span>` : ""}${colors.some(isHex) ? `<span class="hint mono rv" style="--i:6">Tap a colour to try it on</span>` : ""}</div>
+      <div class="cols"><div><div class="tiles">${tiles.map((t, i) => t.replace(/class="tile( pal)?"/, `$& style="--i:${i};--x:${i % 3};--y:${Math.floor(i / 3)}"`)).join("")}</div></div>
+      ${card ? `<div><div class="info rv" style="--i:2"><div>${x.name ? `<h3>${esc(x.name)}</h3>` : ""}${T(x.desc) ? `<p class="desc">${esc(T(x.desc))}</p>` : ""}</div>
+        ${traits.length ? `<div class="traits">${traits.map((t, i) => `<div class="trait"><p>${esc(t.label)}</p><div class="track" role="img" aria-label="${esc(t.label)}: ${+t.value} out of 100" style="--v:${+t.value}%;--i:${i}"><i></i></div></div>`).join("")}</div>` : ""}</div></div>` : ""}
       </div></section>`);
   });
 
   const rec = concepts.find((x) => x.recommended);
-  if (rec && T(b.recommended?.text)) split("recommended", ["Recommended", "direction"], rec.name ? `<p class="tag rv" style="--i:2;margin-top:28px">${esc(rec.name)}</p>` : "", `<p class="copy rv" style="--i:1">${esc(T(b.recommended.text))}</p>`);
+  if (rec && T(b.recommended?.text)) duo("recommended", ["Recommended", "direction"], copy(T(b.recommended.text)), rec.name ? `<p class="tag rv" style="--i:2;margin-top:22px">${esc(rec.name)}</p>` : "");
 
-  add("thanks", `<section class="thanks"><h2 style="--w:${longest(T(b.thanks?.title) || "Thank")}">${twoTone(T(b.thanks?.title) || "Thank | you!")}</h2>${T(b.thanks?.text) ? `<p class="lead rv" style="--i:2">${esc(T(b.thanks.text))}</p>` : ""}
+  add("thanks", `<section class="thanks">${oneLine(T(b.thanks?.title) || "Thank | you!")}${T(b.thanks?.text) ? `<p class="lead rv" style="--i:2">${esc(T(b.thanks.text))}</p>` : ""}
     <div class="foot mono"><span>Designer: Raghav Goyal</span><a href="https://www.instagram.com/raghavvv.design" target="_blank" rel="noopener">@raghavvv.design</a></div></section>`);
   return out.join("");
 }
 
-let io;
+let io, live = false;
 function show(board, animate) {
   document.title = `${board.client?.brand ? board.client.brand + ": " : ""}Creative Direction | Raghav Goyal`;
-  document.body.classList.toggle("motion", animate);
+  live = animate && !PREVIEW; // scroll-driven scenes only play for the client, the builder's preview shows how they end
+  document.body.classList.toggle("motion", animate); document.body.classList.toggle("live", live);
   $("#app").innerHTML = view(board);
+  onScroll();
   io?.disconnect();
   if (!animate) return;
   io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
   // Watch blocks, not whole sections, so tall ones on a phone still play when you get to them
-  document.querySelectorAll(".cover, .split > div, .learned, .band, .big, .cols > *, .thanks").forEach((el) => {
-    if (el.matches(".cols > *")) { const w = document.createElement("div"); el.before(w); w.append(el); el = w; }
-    io.observe(el);
-  });
+  document.querySelectorAll(".cover, .duo > div, .stage, .big, .cols > *, .thanks").forEach((el) => io.observe(el));
+  if (live) { trail(); stretch(); }
 }
 
-addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; $("#progress").style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; }, { passive: true });
+/* ---------- Scroll-driven parts ---------- */
+const clamp = (n) => Math.min(1, Math.max(0, n));
+const ease = (t) => 1 - (1 - t) ** 3;
+function onScroll() {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  $("#progress").style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  if (live) document.querySelectorAll(".copy").forEach((c) => {
+    const r = c.getBoundingClientRect(); if (r.top > innerHeight * 1.2) return;
+    const w = c.children, lit = clamp((innerHeight * .86 - r.top) / (r.height + innerHeight * .26)) * w.length;
+    for (let i = 0; i < w.length; i++) w[i].classList.toggle("on", i < lit);
+  });
+  sort();
+}
+// One messy pile in the middle, dealt out into two fans
+function sort() {
+  const sec = $(".sort.has"); if (!sec) return;
+  const box = sec.getBoundingClientRect(); if (live && (box.top > innerHeight || box.bottom < 0)) return;
+  const stage = $(".stage", sec), W = stage.clientWidth, H = stage.clientHeight, imgs = [...sec.querySelectorAll(".pile img")];
+  const p = live ? clamp(-box.top / (box.height - H)) : 1, rise = live ? ease(clamp(1 - box.top / innerHeight)) : 1;
+  const tall = W < 760, size = tall ? Math.min(W * .34, H * .17) : Math.min(W * .25, H * .29, 230), side = tall ? 0 : Math.min(W * .25, 300);
+  stage.classList.toggle("tall", tall); // on a phone the two fans sit one above the other
+  const level = (k) => (tall ? H * (k ? .18 : -.17) : 0);
+  sec.querySelectorAll(".sides a").forEach((a, k) => a.style.setProperty("--y", level(k) + size * .72 + "px"));
+  imgs.forEach((im, n) => {
+    const k = +im.dataset.side, mates = imgs.filter((x) => x.dataset.side === im.dataset.side), i = mates.indexOf(im), o = i - (mates.length - 1) / 2;
+    const t = ease(clamp((p - .12 - i * .05) / .5)), r = Math.sin(n * 12.9) , q = Math.sin(n * 78.2 + 2);
+    const fan = { x: (k ? 1 : -1) * side + o * size * Math.min(.34, (W * (tall ? .5 : .22)) / size / mates.length), y: level(k) + o * o * size * .035, a: o * 7 };
+    const heap = { x: r * size * .55, y: q * size * .28 + (1 - rise) * (140 + n * 45), a: r * 22 };
+    const mix = (a) => heap[a] + (fan[a] - heap[a]) * t;
+    im.style.width = im.style.height = size + "px"; im.style.margin = `${-size / 2}px`;
+    im.style.zIndex = t > .5 ? i : (n * 7) % 10;
+    im.style.transform = `translate3d(${mix("x")}px, ${mix("y") - Math.sin(t * Math.PI) * size * .3}px, 0) rotate(${mix("a")}deg)`;
+  });
+  const s = $(".sides", sec), v = clamp((p - .55) / .2); s.style.opacity = v; s.style.transform = `translateY(${(1 - v) * 16}px)`; s.style.visibility = v ? "" : "hidden";
+}
+let tick = 0;
+const queue = () => { tick ||= requestAnimationFrame(() => { tick = 0; onScroll(); }); };
+addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue);
+
+/* ---------- Cover: their pictures follow the cursor, or wander on their own ---------- */
+function trail() {
+  const cover = $(".cover"), layer = $(".trail"), srcs = [...document.querySelectorAll(".tiles .tile img")].map((i) => i.src);
+  // Alternate between the two concepts
+  const half = Math.ceil(srcs.length / 2), mixed = srcs.slice(0, half).flatMap((x, i) => [x, srcs[half + i]]).filter(Boolean).slice(0, 12);
+  const pool = []; let n = 0, last = null, moved = 0;
+  mixed.forEach((src) => { const im = new Image(); im.src = src; im.alt = ""; im.decode().then(() => { layer.append(im); pool.push(im); }).catch(() => {}); });
+  const drop = (x, y, dx = 0, dy = 0) => {
+    const im = pool[n++ % pool.length]; if (!im) return;
+    const w = im.offsetWidth / 2, a = ((n * 37) % 24) - 12, at = (X, Y, s, r) => `translate3d(${X - w}px, ${Y - w}px, 0) scale(${s}) rotate(${r}deg)`;
+    im.style.zIndex = n;
+    im.animate([
+      { transform: at(x - dx, y - dy, .5, a * 1.8), opacity: 0 },
+      { transform: at(x, y, 1, a), opacity: 1, offset: .25, easing: "ease-in-out" },
+      { transform: at(x + dx * .3, y + dy * .3, 1, a * .7), opacity: 1, offset: .65, easing: "ease-in" },
+      { transform: at(x + dx * .4, y + dy * .4 + 40, .7, a * .4), opacity: 0 },
+    ], { duration: 1900, easing: "cubic-bezier(.2,.75,.2,1)" });
+  };
+  cover.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    moved = Date.now(); const p = { x: e.clientX, y: e.clientY + scrollY - cover.offsetTop };
+    if (!last) return void (last = p);
+    const dx = p.x - last.x, dy = p.y - last.y, d = Math.hypot(dx, dy);
+    if (d > 110) { drop(p.x, p.y, dx * 50 / d, dy * 50 / d); last = p; }
+  });
+  let t = 0;
+  const wander = setInterval(() => {
+    if (!cover.isConnected) return clearInterval(wander);
+    if (document.hidden || scrollY > innerHeight * .7 || Date.now() - moved < 1800) return;
+    t += .7; const W = cover.clientWidth, H = cover.clientHeight; // circles around the headline, not on top of it
+    drop(W / 2 + Math.cos(t) * W * .36, H / 2 + Math.sin(t) * H * .3, -Math.sin(t) * 40, Math.cos(t) * 40);
+  }, 480);
+}
+
+/* ---------- Sign-off: letters stretch up towards the cursor ---------- */
+function stretch() {
+  const sec = $(".thanks"), ls = [...sec.querySelectorAll(".l")];
+  const pull = (x) => ls.forEach((l) => { const r = l.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x) / (r.height || 1); l.style.setProperty("--s", x == null ? 1 : 1 + .55 * Math.exp(-((d * 1.6) ** 2))); });
+  sec.addEventListener("pointermove", (e) => pull(e.clientX)); sec.addEventListener("pointerleave", () => pull(null));
+  // One wave when it comes into view, so phones get it too
+  new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); ls.forEach((l, i) => { setTimeout(() => l.style.setProperty("--s", 1.5), 200 + i * 70); setTimeout(() => l.style.setProperty("--s", 1), 480 + i * 70); }); }, { threshold: .6 }).observe($("h2", sec));
+}
+
+/* ---------- Tap a colour and it floods the concept. Tap again to take it off ---------- */
+function paint(sw) {
+  const sec = sw.closest(".concept"), flood = $(".flood", sec), on = sw.getAttribute("aria-pressed") !== "true", color = on ? sw.dataset.paint : "#000000";
+  sec.querySelectorAll(".sw[aria-pressed]").forEach((x) => x.setAttribute("aria-pressed", x === sw && on));
+  sec.style.background = flood.style.background || "#000000"; flood.style.background = color;
+  sec.style.setProperty("--on", isDark(color) ? "#FFFFFF" : "#000000");
+  if (calm) return;
+  const a = sec.getBoundingClientRect(), b = sw.getBoundingClientRect(), x = b.left - a.left + b.width / 2, y = b.top - a.top + b.height / 2;
+  flood.getAnimations().forEach((f) => f.cancel());
+  flood.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, a.width - x), Math.max(y, a.height - y))}px at ${x}px ${y}px)`] }, { duration: 900, easing: "cubic-bezier(.6,0,.2,1)" });
+}
 
 /* Full-size pictures: click, then arrow keys or a click to close */
-const zoom = $("#zoom");
+const zoom = $("#zoom"), big = $("img", zoom);
 let zoomed = null;
-const openZoom = (b) => { zoomed = b; $("img", zoom).src = b.dataset.zoom; if (!zoom.open) zoom.showModal(); };
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-zoom]"); if (b) openZoom(b); else if (zoom.open) zoom.close(); });
+function morph(from, to, change) {
+  if (calm || !document.startViewTransition) return change();
+  from.style.viewTransitionName = "pic";
+  const t = document.startViewTransition(async () => { await change(); from.style.viewTransitionName = ""; to.style.viewTransitionName = "pic"; });
+  t.finished.finally(() => (to.style.viewTransitionName = ""));
+}
+const openZoom = (b) => { zoomed = b; morph($("img", b), big, async () => { big.src = b.dataset.zoom; zoom.showModal(); await big.decode().catch(() => {}); }); };
+const closeZoom = () => morph(big, $("img", zoomed), () => zoom.close());
+document.addEventListener("click", (e) => {
+  const sw = e.target.closest("[data-paint]"), b = e.target.closest("[data-zoom]");
+  if (zoom.open) closeZoom(); else if (sw) paint(sw); else if (b) openZoom(b);
+});
 zoom.addEventListener("keydown", (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return;
   const all = [...zoomed.closest(".tiles").querySelectorAll("[data-zoom]")];
-  openZoom(all[(all.indexOf(zoomed) + step + all.length) % all.length]);
+  zoomed = all[(all.indexOf(zoomed) + step + all.length) % all.length]; big.src = zoomed.dataset.zoom;
 });
 
 if (PREVIEW) {
