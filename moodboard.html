@@ -247,11 +247,11 @@ zoom.addEventListener("keydown", (e) => {
 
 if (PREVIEW) {
   document.body.classList.add("is-preview");
-  let first = true;
+  let first = true, spot = null; // where the builder last sent us, in case an edit lands mid-scroll
   addEventListener("message", (e) => {
     if (e.origin !== location.origin) return;
-    if (e.data?.type === "mb-preview") { const y = scrollY; show(e.data.board, first && !calm); first = false; scrollTo(0, y); }
-    if (e.data?.type === "mb-focus") $(`[data-k="${CSS.escape(e.data.key)}"]`)?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    if (e.data?.type === "mb-preview") { const y = scrollY; show(e.data.board, first && !calm); first = false; if (spot && Date.now() - spot.at < 1500) $(`[data-k="${CSS.escape(spot.key)}"]`)?.scrollIntoView(); else scrollTo(0, y); }
+    if (e.data?.type === "mb-focus") spot = { key: e.data.key, at: Date.now() }, $(`[data-k="${CSS.escape(e.data.key)}"]`)?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   });
   parent.postMessage({ type: "mb-ready" }, location.origin);
 } else (async () => {
