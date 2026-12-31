@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Raghavvv Studio Tools</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=League+Gothic&family=PT+Mono&display=swap" rel="stylesheet" />
+<link href="assets/studio.css" rel="stylesheet" />
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  .top { background: var(--ink); color: var(--white); padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 56px) clamp(110px, 12vw, 170px); }
+  .top h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(76px, 11vw, 210px); line-height: .88; margin-top: clamp(28px, 3vw, 48px); }
+  .top h1 span { color: var(--pink); }
+  .top .mono { color: rgba(255,255,255,.55); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 0 clamp(20px, 4vw, 56px) 56px; margin-top: calc(-1 * clamp(70px, 8vw, 110px)); }
+  .tool { background: var(--white); border-radius: 24px; padding: clamp(22px, 2.6vw, 36px); color: var(--ink); text-decoration: none; display: flex; flex-direction: column; gap: 16px; border: 1.5px solid transparent; transition: border-color .25s, transform .35s cubic-bezier(.2,.75,.2,1); }
+  .tool:hover, .tool:focus-visible { border-color: var(--pink); transform: translateY(-4px); }
+  .tool .mono { color: var(--pink); }
+  .tool h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(46px, 5vw, 76px); line-height: .92; }
+  .tool p { color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 34em; }
+  .tool .btn { align-self: flex-start; background: var(--ink); color: var(--white); margin-top: auto; transition: background .2s; } .tool:hover .btn { background: var(--pink); }
+  .art { height: 190px; background: var(--mist); border-radius: 16px; padding: 22px; display: grid; overflow: hidden; }
+  .art.q { gap: 10px; align-content: center; } .art.q i { display: block; height: 30px; border-radius: 10px; background: var(--white); transition: width .6s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--i) * .05s); }
+  .art.q i:nth-child(1) { width: 62%; } .art.q i:nth-child(2) { width: 88%; } .art.q i:nth-child(3) { width: 40%; background: var(--blush); }
+  .tool:hover .art.q i:nth-child(1) { width: 84%; } .tool:hover .art.q i:nth-child(2) { width: 58%; } .tool:hover .art.q i:nth-child(3) { width: 72%; }
+  .art.m { grid-template-columns: repeat(2, 146px); justify-content: center; gap: 26px; } .art.m div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; aspect-ratio: 1; }
+  .art.m i { border-radius: 6px; background: var(--white); transition: background .4s; transition-delay: calc(var(--i, 0) * .06s); } .art.m i:nth-child(5) { background: var(--pink); } .art.m div + div i:nth-child(5) { background: var(--ink); }
+  .tool:hover .art.m i:nth-child(3n + 1) { background: var(--blush); } .tool:hover .art.m i:nth-child(4n) { background: #d6d6d6; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .art.m { grid-template-columns: repeat(2, minmax(0, 130px)); gap: 16px; padding: 22px 12px; align-items: center; } }
+  @media (prefers-reduced-motion: reduce) { .tool, .tool * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><span class="mono">Raghav Goyal ● Strategic brand designer</span><h1>Raghavvv <span>Studio tools</span></h1></header>
+<main class="cards">
+  <a class="tool" href="builder.html"><div class="art q" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div><span class="mono">Tool 01</span><h2>Questionnaire builder</h2><p>One form per client, and every answer in one place.</p><span class="btn">Open</span></a>
+  <a class="tool" href="moodboard-builder.html"><div class="art m" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="mono">Tool 02</span><h2>Moodboard builder</h2><p>Two concepts per client. Drop in an Illustrator PDF and send the link.</p><span class="btn">Open</span></a>
+</main>
+</body>
+</html>

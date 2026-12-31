@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Moodboard Builder | Raghav Goyal</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=League+Gothic&family=PT+Mono&display=swap" rel="stylesheet" />
+<link href="assets/studio.css" rel="stylesheet" />
+<style>
+  .subbar { justify-content: space-between; }
+  .subbar .sb-name { display: block !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .subbar .chipbtn.dark { flex: none; }
+  .subbar.home-mode { display: none; }
+  .pbtn.pink { background: var(--pink); border-color: var(--pink); } .pbtn.pink:hover { background: #c95f86; }
+
+  /* PDF drop */
+  .pdf { background: var(--ink); color: var(--white); border-radius: 24px; padding: 26px 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; border: 2px dashed transparent; cursor: pointer; transition: border-color .2s; text-align: left; width: 100%; }
+  .pdf:hover, .pdf.over { border-color: var(--pink); }
+  .pdf > span { flex: 1; min-width: 220px; }
+  .pdf b { display: block; font-family: var(--display); font-weight: 400; font-size: 36px; line-height: 1; text-transform: uppercase; } .pdf b em { font-style: normal; color: var(--pink); }
+  .pdf small { display: block; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.7); margin-top: 6px; }
+  .pdf .btn { background: var(--white); color: var(--ink); } .pdf:hover .btn { background: var(--pink); color: var(--white); }
+
+  .card h3 { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; text-transform: uppercase; }
+  .chead { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; } .chead .mono { color: var(--pink); } .chead .sp { margin-left: auto; }
+  .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .stack { display: grid; gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+
+  .cbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; margin-top: 18px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--mist); overflow: hidden; border: 1.5px dashed rgba(0,0,0,.16); display: grid; place-items: center; color: rgba(0,0,0,.35); cursor: pointer; width: 100%; transition: border-color .2s, background .2s; }
+  .tile:hover, .tile.over { border-color: var(--pink); color: var(--pink); } .tile.over { background: #fff7fa; }
+  .tile.full { border: 0; cursor: grab; } .tile.full.over { box-shadow: 0 0 0 3px var(--pink); } .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile svg { width: 18px; height: 18px; }
+  .tile .x { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--white); color: var(--ink); display: grid; place-items: center; opacity: 0; transition: opacity .15s; } .tile .x svg { width: 13px; height: 13px; }
+  .tile:hover .x, .tile .x:focus-visible { opacity: 1; } @media (hover: none) { .tile .x { opacity: 1; } }
+  .pal { aspect-ratio: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; border-radius: 12px; overflow: hidden; background: var(--mist); border: 1.5px dashed rgba(0,0,0,.16); }
+  .pal span { display: block; } .pal span:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { display: flex; align-items: center; background: var(--mist); border-radius: 999px; padding: 4px 6px 4px 4px; }
+  .swatch input[type=color] { appearance: none; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; }
+  .swatch input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } .swatch input[type=color]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,.15); border-radius: 50%; } .swatch input[type=color]::-moz-color-swatch { border: 1px solid rgba(0,0,0,.15); border-radius: 50%; }
+  .swatch.none input[type=color] { opacity: .25; }
+  .swatch input[type=text] { width: 76px; border: 0; background: none; font-family: var(--mono); font-size: 12px; padding: 6px; outline: none; }
+  .swatch button { width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted); } .swatch button svg { width: 11px; height: 11px; }
+  .trait { display: grid; grid-template-columns: minmax(0, 1fr) 1.4fr 28px; gap: 10px; align-items: center; }
+  .trait input[type=range] { accent-color: var(--pink); width: 100%; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+  .fcard { padding: 0; overflow: hidden; } .fcard .in-card { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); height: 92px; background: var(--white); border-bottom: 1px solid var(--mist); cursor: pointer; } .strip span { background: var(--mist) center / cover; } .strip span + span { border-left: 2px solid var(--white); }
+  .fcard.new { min-height: 260px; padding: 22px; }
+
+  .bar2 { height: 6px; border-radius: 9px; background: var(--mist); overflow: hidden; } .bar2 i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .25s; }
+  .found { list-style: none; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; } .found li { display: grid; grid-template-columns: 22px 1fr; } .found li::before { content: "✓"; color: var(--pink); font-weight: 600; } .found li.miss { color: var(--muted); } .found li.miss::before { content: "○"; }
+  .picks { display: grid; gap: 8px; }
+  .pick { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; background: var(--mist); border-radius: 16px; padding: 10px 14px; cursor: pointer; font-weight: 500; } .pick:has(input:checked) { background: var(--ink); color: var(--white); } .pick input { accent-color: var(--pink); width: 18px; height: 18px; }
+  .pick .th { display: flex; gap: 3px; } .pick .th i { width: 40px; height: 40px; border-radius: 6px; background: center / cover; }
+  #pvBody { position: relative; } #pvBody iframe { position: absolute; left: 0; top: 0; } /* out of flow, so scaling it never changes the box it is measured against */
+  @media (max-width: 1280px) and (min-width: 1101px) { .cbody { grid-template-columns: 1fr; } .cbody .tiles { max-width: 420px; } }
+  @media (max-width: 700px) { .cbody, .grid2, .grid4 { grid-template-columns: 1fr; } .pdf b { font-size: 30px; } .subbar { flex-wrap: nowrap; } .toolnav { padding: 7px 10px; } .in, .ta { font-size: 16px; } .pick .th i:nth-child(n+3) { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>Moodboard <span>Builder</span></b><a class="toolnav" href="studio.html">← Studio tools</a></div>
+  <div class="group">
+    <button class="ibtn" data-act="undo" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ibtn" data-act="redo" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="pbtn pink" data-act="pickPdf">⇪ Upload PDF</button>
+    <span class="status mono" id="status" role="status">Loading…</span>
+  </div>
+</header>
+<nav class="subbar home-mode" id="subbar">
+  <button class="sb-home" data-act="goHome">← All moodboards</button>
+  <span class="sb-name" id="boardName"></span>
+  <button class="chipbtn dark" data-act="link">🔗 Client link</button>
+</nav>
+<section id="homeView"><div class="loading mono">Loading your moodboards…</div></section>
+<main class="layout" id="layoutView" hidden>
+  <section class="editor" id="editor"></section>
+  <aside class="preview" id="preview">
+    <div class="preview-head">
+      <span class="mono">Live preview</span>
+      <div class="seg"><button data-act="pvDesktop" class="on" id="pvD">Desktop</button><button data-act="pvPhone" id="pvP">Phone</button></div>
+      <button class="pbtn close-preview" data-act="closePreview" style="background:var(--ink)">Back to editing</button>
+    </div>
+    <div class="preview-body" id="pvBody"><iframe id="pv" title="Live preview"></iframe></div>
+  </aside>
+</main>
+<button class="fab" data-act="openPreview">👁 Preview</button>
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="pdfIn" accept="application/pdf,.pdf,.ai" hidden />
+<input type="file" id="picIn" accept="image/*" multiple hidden />
+
+<script type="module">
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+const REPO = "raghavvvdesign/Client-Questionnaire"; // only used to check the GitHub key, same login as the questionnaire builder
+const API = "https://client-questionnaire-flax.vercel.app/api/moodboards";
+const SITE_URL = new URL("./", location.href).href;
+const TRAITS = ["Editorial", "Warmth", "Playfulness", "Authenticity"];
+const MAX_TILES = 14;
+
+// What a new moodboard starts with: his usual structure, two concepts, every box empty
+const blankConcept = () => ({ name: "", short: "", position: "", recommended: false, desc: "", tiles: Array(8).fill(null), palette: Array(6).fill(null), traits: TRAITS.map((label) => ({ label, value: 50 })) });
+const blankBoard = (client = {}) => ({
+  v: 1, id: newId(client.brand), client: { brand: "", person: "", role: "", ...client }, version: "V.1", year: String(new Date().getFullYear()),
+  cover: { title: "Creative | Direction" },
+  overview: { text: "The objective of this phase is to establish a clear visual direction for {brand} before developing the complete identity system. Each concept explores a distinct positioning while staying aligned with the brand's core values and target audience." },
+  learned: ["Business", "Audience", "Brand Goals", "Opportunities"].map((title) => ({ title, items: [] })),
+  framework: { text: "Rather than exploring minor visual variations, these concepts represent two distinct strategic directions for {brand}. Each offers a different way to communicate the brand while remaining true to its values." },
+  concepts: [blankConcept(), blankConcept()],
+  recommended: { text: "" },
+  thanks: { title: "Thank | you!", text: "Looking forward to building {brand}" },
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const slug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+// The random end keeps a client from guessing someone else's link
+const newId = (brand) => (slug(brand) || "moodboard") + "-" + [...crypto.getRandomValues(new Uint8Array(10))].map((n) => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c || "");
+const get = (o, path) => path.split(".").reduce((a, k) => a?.[k], o);
+const set = (o, path, v) => { const ks = path.split("."), last = ks.pop(); ks.reduce((a, k) => (a[k] ??= {}), o)[last] = v; };
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>';
+function toast(msg, bad = false) {
+  const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+/* ---------- modals ---------- */
+let closeWith = null;
+function openModal(html, { locked = false } = {}) {
+  closeWith?.(null);
+  const m = $("#modal"); m.innerHTML = html; $("#modalWrap").classList.add("open");
+  setTimeout(() => m.querySelector("input:not([type=checkbox]), .btn.primary")?.focus(), 30);
+  return new Promise((done) => {
+    closeWith = (v) => { closeWith = null; $("#modalWrap").classList.remove("open"); done(v); };
+    const read = () => Object.fromEntries([...m.querySelectorAll("input[name]")].filter((i) => i.type !== "checkbox").map((i) => [i.name, i.value.trim()]));
+    m.onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) closeWith?.(b.dataset.m === "cancel" ? null : { act: b.dataset.m, ...read() }); };
+    $("#modalWrap").onkeydown = (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") m.querySelector('[data-m="ok"]')?.click(); if (e.key === "Escape" && !locked) closeWith?.(null); };
+    $("#modalWrap").onmousedown = (e) => { if (e.target.id === "modalWrap" && !locked) closeWith?.(null); };
+  });
+}
+const actions = (ok, { cancel = "Cancel", danger = false } = {}) => `<div class="actions">${cancel ? `<button class="btn" data-m="cancel">${cancel}</button>` : ""}<button class="btn ${danger ? "danger" : "primary"}" data-m="ok">${ok}</button></div>`;
+const field = (name, label, value = "", ph = "", type = "text") => `<label class="f"><span class="field-label">${label}</span><input class="in" name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" /></label>`;
+
+/* ============================================================
+   LOGIN + API (same GitHub key as the questionnaire builder)
+   ============================================================ */
+let token = localStorage.getItem("cq-gh") || "";
+const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({ name: "Studio tools", description: "Login for the questionnaire and moodboard builders", target_name: REPO.split("/")[0], expires_in: "none", contents: "write" });
+let asking = null;
+const askToken = (note = "") => (asking ||= (async () => {
+  while (true) {
+    const r = await openModal(`<h3>Studio login</h3><p>${note ? `<b>${esc(note)}</b><br><br>` : ""}This is the same GitHub key the questionnaire builder uses, needed once per device.<br><br>
+      1. <a href="${esc(TOKEN_URL)}" target="_blank" rel="noopener">Create a key on GitHub</a> (the details are filled in for you).<br>
+      2. Under <i>Repository access</i>, pick <i>Only select repositories</i> → <b>Client-Questionnaire</b>.<br>
+      3. Click <i>Generate token</i>, copy it and paste it below.</p>${field("t", "GitHub key", "", "github_pat_…", "password")}${actions("Log in", { cancel: "" })}`, { locked: true });
+    const t = r?.t; if (!t) { note = "Paste the key first."; continue; }
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
+    const j = res?.ok ? await res.json() : null;
+    if (j?.permissions?.push) { token = t; localStorage.setItem("cq-gh", t); return; }
+    note = !res ? "Couldn’t reach GitHub. Check your connection." : j ? "That key can only read. Give it Contents: Read and write." : "That key didn’t work, or it doesn’t include the Client-Questionnaire repo.";
+  }
+})().finally(() => (asking = null)));
+
+async function api(query, opts = {}) {
+  for (let tries = 0; ; tries++) {
+    const r = await fetch(API + query, { ...opts, cache: "no-store", headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) } });
+    if (r.status === 401 && tries < 3) { await askToken("That GitHub key didn’t work (it may have expired). Paste a new one."); continue; }
+    const j = await r.json().catch(() => ({ ok: false, error: "Server said " + r.status }));
+    if (!j.ok) throw new Error(j.error || "Something went wrong");
+    return j;
+  }
+}
+
+/* ============================================================
+   PICTURES
+   A new picture shows right away from memory (a blob: address) and uploads in the background.
+   When the board is saved, each blob: address is swapped for its uploaded one.
+   ============================================================ */
+const blobs = new Map(), uploaded = new Map();
+const pic = (t) => /^blob:/.test(t) ? t : `${API}?img=${encodeURIComponent(t)}`;
+const addBlob = (b) => { const u = URL.createObjectURL(b); blobs.set(u, b); return u; };
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Couldn’t read that picture"))), "image/jpeg", 0.88));
+}
+async function uploadAll(board, onStep) {
+  const todo = [...new Set(board.concepts.flatMap((c) => c.tiles))].filter((t) => /^blob:/.test(t || "") && !uploaded.has(t));
+  let done = 0; const total = todo.length;
+  const worker = async () => { for (let u; (u = todo.shift());) {
+    uploaded.set(u, (await api(`?upload=${board.id}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: blobs.get(u) })).img);
+    onStep(++done, total);
+  } };
+  if (total) { onStep(0, total); await Promise.all([1, 2, 3, 4].map(worker)); }
+}
+const packed = (b) => ({ ...b, concepts: b.concepts.map((c) => ({ ...c, tiles: c.tiles.map((t) => (/^blob:/.test(t || "") ? uploaded.get(t) || null : t)) })) });
+
+/* ============================================================
+   STATE, UNDO, AUTO-SAVE
+   ============================================================ */
+let boards = [], model = null, savedSnap = "", last = "", undoStack = [], redoStack = [], burst = "";
+const snap = () => JSON.stringify(model);
+const dirty = () => model && snap() !== savedSnap;
+function changed(key = "") {
+  const now = snap(); if (now === last) return;
+  if (!key || key !== burst) { undoStack.push(last); if (undoStack.length > 80) undoStack.shift(); }
+  burst = key; clearTimeout(changed.t); changed.t = setTimeout(() => (burst = ""), 1200);
+  redoStack = []; last = now;
+  $("#boardName").textContent = model.client.brand || "Untitled";
+  refreshStatus(); preview(); queueSave();
+}
+function step(from, to) {
+  if (!from.length) return;
+  to.push(snap()); model = JSON.parse(from.pop()); last = snap(); burst = "";
+  renderEditor(); refreshStatus(); preview(); queueSave();
+}
+let saving = null, saveErr = "", saveTimer;
+function status(t, cls = "") { const s = $("#status"); s.textContent = t; s.className = "status mono " + cls; }
+function refreshStatus() {
+  $("#undoBtn").disabled = !undoStack.length; $("#redoBtn").disabled = !redoStack.length;
+  if (saving) return;
+  if (!model) return status("");
+  if (saveErr) return status("Not saved, retrying…", "err");
+  dirty() ? status("Saving…", "dirty") : status("All changes saved");
+}
+const queueSave = (ms = saveErr ? 6000 : 2000) => { clearTimeout(saveTimer); if (dirty()) saveTimer = setTimeout(save, ms); };
+async function save() {
+  clearTimeout(saveTimer);
+  if (saving) { await saving; return dirty() ? save() : undefined; }
+  if (!dirty()) return;
+  const text = snap(), board = JSON.parse(text);
+  saving = (async () => {
+    try {
+      status("Saving…", "dirty");
+      await uploadAll(board, (n, of) => status(`Uploading ${n} of ${of}`, "dirty"));
+      const out = packed(board);
+      const { updatedAt } = await api("", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board: out }) });
+      boards = [{ ...out, updatedAt }, ...boards.filter((b) => b.id !== out.id)];
+      if (model?.id === board.id) savedSnap = text;
+      if (saveErr) toast("Saved again. All good ✦");
+      saveErr = "";
+    } catch (err) {
+      if (!saveErr) toast(`Couldn’t save: ${err.message}. I’ll keep trying.`, true);
+      saveErr = err.message || "error";
+    }
+  })();
+  await saving; saving = null; refreshStatus(); queueSave();
+}
+addEventListener("beforeunload", (e) => { if (dirty() || saving) { save(); e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+
+/* ============================================================
+   ALL MOODBOARDS
+   ============================================================ */
+const when = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const pdfBand = (title, text) => `<button class="pdf" data-act="pickPdf" data-drop="pdf"><span><b>${title}</b><small>${text}</small></span><span class="btn" style="flex:none;min-width:0">Choose PDF</span></button>`;
+function renderHome() {
+  $("#homeView").innerHTML = `<div class="page">
+    <div class="page-head"><div><h2>Your <span>moodboards</span></h2><p>One per client. Two concepts each, ready to send as a link.</p></div><button class="btn primary" data-act="new">+ New moodboard</button></div>
+    ${pdfBand("Start from your <em>Illustrator PDF</em>", "Drop it here. Pictures, palettes, sliders and text land in the right spots by themselves.")}
+    <div class="forms-grid">${boards.map((b) => {
+      const tiles = b.concepts.flatMap((c) => c.tiles), full = tiles.filter(Boolean);
+      return `<div class="fcard"><div class="strip" data-act="open" data-id="${esc(b.id)}">${[0, 1, 2, 3].map((i) => `<span ${full[i] ? `style="background-image:url('${esc(pic(full[i]))}')"` : ""}></span>`).join("")}</div>
+        <div class="in-card"><h3 data-act="open" data-id="${esc(b.id)}">${esc(b.client?.brand || "Untitled")}</h3>
+        <div class="meta">${b.client?.person ? esc(b.client.person) + " · " : ""}${b.updatedAt ? when(b.updatedAt) : ""}<br><b>${full.length}</b> of ${tiles.length} boxes filled</div>
+        <div class="acts"><button class="chipbtn dark" data-act="open" data-id="${esc(b.id)}">Edit</button><button class="chipbtn" data-act="link" data-id="${esc(b.id)}">🔗 Link</button><button class="chipbtn" data-act="copy" data-id="${esc(b.id)}">⧉ Copy</button><button class="chipbtn danger" data-act="delete" data-id="${esc(b.id)}">Delete</button></div></div></div>`;
+    }).join("")}<button class="fcard new" data-act="new">+ New moodboard</button></div></div>`;
+}
+function setView(edit) {
+  $("#homeView").hidden = edit; $("#layoutView").hidden = !edit;
+  $("#subbar").classList.toggle("home-mode", !edit);
+  document.body.classList.toggle("view-edit", edit); document.body.classList.remove("show-preview");
+  ["undoBtn", "redoBtn"].forEach((id) => ($("#" + id).hidden = !edit));
+  history.replaceState(null, "", edit ? `?b=${model.id}` : location.pathname);
+  scrollTo(0, 0);
+}
+function openBoard(b, isNew = false) {
+  // Older or hand-edited boards may miss a part: fill it from the empty template
+  const base = blankBoard(b.client);
+  model = JSON.parse(JSON.stringify({ ...base, ...b })); delete model.updatedAt;
+  model.concepts = [0, 1].map((i) => ({ ...blankConcept(), ...(model.concepts[i] || {}) }));
+  undoStack = []; redoStack = []; last = snap(); savedSnap = isNew ? "" : last; saveErr = "";
+  $("#boardName").textContent = model.client.brand || "Untitled";
+  setView(true); renderEditor(); refreshStatus(); preview(); queueSave(300);
+}
+async function goHome() {
+  if (dirty() || saving) { await save(); if (dirty() && !confirm("The last changes aren’t saved yet. Leave anyway?")) return; }
+  model = null; saveErr = ""; clearTimeout(saveTimer); refreshStatus(); renderHome(); setView(false);
+}
+
+/* ============================================================
+   EDITOR
+   ============================================================ */
+const inp = (path, label, ph = "") => `<label class="f"><span class="field-label">${label}</span><input class="in" data-b="${path}" value="${esc(get(model, path))}" placeholder="${esc(ph)}" /></label>`;
+const area = (path, label, ph = "", rows = 4) => `<label class="f"><span class="field-label">${label}</span><textarea class="ta" rows="${rows}" data-b="${path}" placeholder="${esc(ph)}">${esc(get(model, path))}</textarea></label>`;
+const card = (key, tag, title, body, tools = "") => `<div class="card" data-sec="${key}"><div class="chead"><span class="mono">${tag}</span><h3>${title}</h3><span class="sp"></span>${tools}</div>${body}</div>`;
+
+function conceptCard(c, i) {
+  const boxes = c.tiles.map((t, k) => t
+    ? `<div class="tile full" draggable="true" data-tile="${i}.${k}" tabindex="0" role="button" aria-label="Picture ${k + 1}, change it"><img src="${esc(pic(t))}" alt="" draggable="false" /><button class="x" data-act="clearTile" data-tile="${i}.${k}" aria-label="Remove picture ${k + 1}">${X}</button></div>`
+    : `<div class="tile" data-tile="${i}.${k}" tabindex="0" role="button" aria-label="Empty box ${k + 1}, add a picture">${PLUS}</div>`);
+  boxes.splice(4, 0, `<div class="pal" aria-hidden="true">${c.palette.map((h) => `<span ${isHex(h) ? `style="background:${h}"` : ""}></span>`).join("")}</div>`);
+  return card("concept" + i, `Concept 0${i + 1}`, esc(c.name) || "Untitled concept", `
+    <div class="stack">${inp(`concepts.${i}.name`, "Name", "Playful Social Community")}${area(`concepts.${i}.desc`, "What it’s about", "A welcoming identity that…", 3)}
+      <div class="grid2">${inp(`concepts.${i}.short`, "Short name in the direction table", c.name || "Playful Community")}${inp(`concepts.${i}.position`, "Positioning in that table", "Community-Driven")}</div>
+      <div class="row"><label class="toggle"><input type="checkbox" data-rec="${i}" ${c.recommended ? "checked" : ""}/> I recommend this one</label></div></div>
+    <div class="cbody"><div class="stack" style="align-content:start"><span class="field-label">Boxes (click, drop or paste pictures, drag to reorder)</span><div class="tiles">${boxes.join("")}</div>
+      <div class="row">${c.tiles.length < MAX_TILES ? `<button class="link" data-act="addRow" data-i="${i}">+ Add a row</button>` : ""}${c.tiles.length > 8 ? `<button class="link" data-act="dropRow" data-i="${i}">Remove last row</button>` : ""}${c.tiles.some(Boolean) ? `<button class="link" data-act="emptyTiles" data-i="${i}">Empty all boxes</button>` : ""}</div></div>
+    <div class="stack" style="align-content:start;gap:12px"><span class="field-label">Palette</span><div class="swatches">${c.palette.map((h, k) => `<div class="swatch ${isHex(h) ? "" : "none"}"><input type="color" data-color="${i}.${k}" value="${isHex(h) ? h.toLowerCase() : "#ffffff"}" aria-label="Colour ${k + 1}" /><input type="text" data-hex="${i}.${k}" value="${esc(h || "")}" placeholder="#hex" maxlength="7" aria-label="Colour ${k + 1} hex" />${c.palette.length > 2 ? `<button data-act="dropColor" data-at="${i}.${k}" aria-label="Remove colour ${k + 1}">${X}</button>` : ""}</div>`).join("")}</div>
+      <div class="row">${c.palette.length < 8 ? `<button class="link" data-act="addColor" data-i="${i}">+ Colour</button>` : ""}${c.tiles.some(Boolean) ? `<button class="link" data-act="pullColors" data-i="${i}">Pick from pictures</button>` : ""}</div>
+      <span class="field-label" style="margin-top:8px">Sliders</span>${c.traits.map((t, k) => `<div class="trait"><input class="in" data-b="concepts.${i}.traits.${k}.label" value="${esc(t.label)}" placeholder="Trait" aria-label="Slider ${k + 1} name" /><input type="range" min="0" max="100" data-b="concepts.${i}.traits.${k}.value" value="${+t.value}" aria-label="${esc(t.label || "Slider")}" /><button class="tbtn danger" data-act="dropTrait" data-at="${i}.${k}" aria-label="Remove slider ${k + 1}">${X}</button></div>`).join("")}
+      ${c.traits.length < 6 ? `<div class="row"><button class="link" data-act="addTrait" data-i="${i}">+ Slider</button></div>` : ""}</div></div>`,
+    `<button class="chipbtn" data-act="pickPdf" data-concept="${i}" title="Fill only this concept from a PDF">⇪ PDF for this one</button>${i === 0 ? `<button class="chipbtn" data-act="swap">⇅ Swap 01 and 02</button>` : ""}`);
+}
+function renderEditor() {
+  const m = model;
+  $("#editor").innerHTML = [
+    pdfBand("Drop your <em>Illustrator PDF</em>", "It reads the whole file and updates everything below, and the client’s page with it. Undo if you change your mind."),
+    card("client", "Cover", "Client", `<div class="stack">${inp("client.brand", "Brand", "AL Ventuno")}<div class="grid2">${inp("client.person", "Prepared for", "Matteo Tomasi")}${inp("client.role", "Their role", "General Manager")}</div><div class="grid4">${inp("cover.title", "Headline (after | turns pink)", "Creative | Direction")}${inp("version", "Version", "V.1")}${inp("year", "Year")}</div></div>`),
+    card("overview", "Intro", "Project overview", area("overview.text", "{brand} turns into the client’s brand name")),
+    card("learned", "Intro", "What we learned", `<div class="grid2">${m.learned.map((g, i) => `<div class="stack" style="gap:8px"><input class="in" data-b="learned.${i}.title" value="${esc(g.title)}" aria-label="Group title" /><textarea class="ta" rows="4" data-lines="learned.${i}.items" placeholder="One point per line" aria-label="${esc(g.title)} points">${esc(g.items.join("\n"))}</textarea></div>`).join("")}</div>`),
+    card("framework", "Intro", "Direction framework", area("framework.text", "The table under it fills itself from the two concepts")),
+    ...m.concepts.map(conceptCard),
+    card("recommended", "Outro", "Recommended direction", area("recommended.text", m.concepts.some((c) => c.recommended) ? "Why you’d go with it" : "Shows once you mark a concept as recommended", "This direction best captures…", 6)),
+    card("thanks", "Outro", "Thank you", `<div class="grid2">${inp("thanks.title", "Headline (after | turns pink)")}${inp("thanks.text", "Line under it")}</div>`),
+    `<p class="hint" style="padding:0 8px">Leave a part empty and the client won’t see it. Empty moodboard boxes stay as empty boxes.</p>`,
+  ].join("");
+}
+const redraw = () => { changed(); renderEditor(); };
+
+$("#editor").addEventListener("input", (e) => {
+  const d = e.target.dataset;
+  if (d.b) { set(model, d.b, e.target.type === "range" ? +e.target.value : e.target.value); if (/^concepts\.\d\.name$/.test(d.b)) e.target.closest(".card").querySelector("h3").textContent = e.target.value || "Untitled concept"; changed(d.b); }
+  if (d.lines) { set(model, d.lines, e.target.value.split("\n")); changed(d.lines); }
+  if (d.color || d.hex) {
+    const [i, k] = (d.color || d.hex).split(".");
+    let v = e.target.value.trim(); if (d.hex && v && v[0] !== "#") v = "#" + v;
+    if (d.hex && v && !isHex(v)) return;
+    v = v ? v.toUpperCase() : null; model.concepts[i].palette[k] = v;
+    const s = e.target.closest(".swatch"); s.classList.toggle("none", !v);
+    if (d.color) s.querySelector("[data-hex]").value = v; else if (v) s.querySelector("[data-color]").value = v.toLowerCase();
+    e.target.closest(".card").querySelectorAll(".pal span")[k].style.background = v || "";
+    changed("c" + i + k);
+  }
+  if (d.rec) { model.concepts.forEach((c, i) => (c.recommended = i === +d.rec && e.target.checked)); redraw(); }
+});
+// The preview follows the part you're working on
+let focused = "";
+$("#editor").addEventListener("focusin", (e) => { const k = e.target.closest("[data-sec]")?.dataset.sec; if (k && k !== focused) { focused = k; pv.contentWindow.postMessage({ type: "mb-focus", key: k }, location.origin); } });
+
+/* ---------- pictures into boxes: click, drop, paste, drag to swap ---------- */
+let target = [0, 0], dragging = null;
+async function fillTiles(files, i, k) {
+  const pics = [...files].filter((f) => f.type.startsWith("image/"));
+  if (!pics.length) return toast("Those aren’t pictures. JPG, PNG and WebP work.", true);
+  const id = model.id, urls = [];
+  for (const f of pics) { try { urls.push(addBlob(await shrink(f))); } catch { toast(`Couldn’t read ${f.name}`, true); } }
+  if (!urls.length || model?.id !== id) return;
+  const tiles = model.concepts[i].tiles;
+  tiles[k] = urls.shift();
+  for (let n = 0; n < tiles.length && urls.length; n++) if (!tiles[n]) tiles[n] = urls.shift();
+  if (urls.length) toast(`${urls.length} didn’t fit. Add a row for more boxes.`, true);
+  redraw();
+}
+document.addEventListener("dragstart", (e) => { const t = e.target.closest?.("[data-tile]"); if (t) { dragging = t.dataset.tile; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "tile"); } });
+document.addEventListener("dragend", () => (dragging = null));
+const overOff = () => document.querySelectorAll(".over").forEach((n) => n.classList.remove("over"));
+document.addEventListener("dragover", (e) => { e.preventDefault(); overOff(); (e.target.closest?.("[data-tile]") || (dragging ? null : $("[data-drop=pdf]:not([hidden])")))?.classList.add("over"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) overOff(); });
+document.addEventListener("drop", (e) => {
+  e.preventDefault(); overOff();
+  const t = e.target.closest?.("[data-tile]");
+  if (dragging) {
+    if (!t || t.dataset.tile === dragging) return;
+    const [a, b] = dragging.split("."), [c, d] = t.dataset.tile.split(".");
+    const A = model.concepts[a].tiles, B = model.concepts[c].tiles; [A[b], B[d]] = [B[d], A[b]]; dragging = null; return redraw();
+  }
+  const files = [...e.dataTransfer.files]; if (!files.length || $("#modalWrap").classList.contains("open")) return;
+  const pdf = files.find(isPdf);
+  if (pdf) { const sec = /^concept(\d)$/.exec(e.target.closest?.("[data-sec]")?.dataset.sec || ""); return importPdf(pdf, sec ? +sec[1] : null); }
+  if (t) { const [i, k] = t.dataset.tile.split(".").map(Number); fillTiles(files, i, k); }
+  else toast(model ? "Drop pictures on a box, or a PDF anywhere." : "Drop a PDF here, or open a moodboard to add pictures.");
+});
+document.addEventListener("paste", (e) => {
+  const files = [...(e.clipboardData?.files || [])]; if (!model || !files.length) return;
+  e.preventDefault();
+  const pdf = files.find(isPdf); if (pdf) return importPdf(pdf, null);
+  const t = document.activeElement.closest?.("[data-tile]");
+  if (t) { const [i, k] = t.dataset.tile.split(".").map(Number); return fillTiles(files, i, k); }
+  const i = model.concepts.findIndex((c) => c.tiles.includes(null)); if (i < 0) return toast("Every box is full.", true);
+  fillTiles(files, i, model.concepts[i].tiles.indexOf(null));
+});
+$("#picIn").onchange = (e) => { fillTiles(e.target.files, ...target); e.target.value = ""; };
+
+/* ============================================================
+   THE PDF BUTTON
+   ============================================================ */
+const isPdf = (f) => f.type === "application/pdf" || /\.(pdf|ai)$/i.test(f.name);
+let pdfFor = null;
+$("#pdfIn").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importPdf(f, pdfFor); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const titleCase = (s) => (s && s === s.toUpperCase() && s.length > 4 ? s.toLowerCase().replace(/(^|[\s|-])\S/g, (c) => c.toUpperCase()) : s);
+
+async function importPdf(file, only) {
+  if (!isPdf(file)) return toast("That’s not a PDF. In Illustrator: File, Save As, Adobe PDF.", true);
+  const wasOpen = model?.id;
+  openModal(`<h3>Reading your board</h3><p id="impText">Opening ${esc(file.name)}</p><div class="bar2"><i id="impBar"></i></div>`, { locked: true });
+  let doc;
+  try {
+    const { readMoodboardPdf } = await import("./assets/moodboard-pdf.js");
+    doc = await readMoodboardPdf(file, { onProgress: (t, n) => { const el = $("#impText"); if (el) { el.textContent = t; $("#impBar").style.width = Math.round(n * 100) + "%"; } } });
+  } catch (err) {
+    console.error(err);
+    const why = err.name === "PasswordException" ? "It has a password on it. Save a copy without one." : /invalid pdf/i.test(err.message) ? "The file isn’t a readable PDF. If it’s an .ai file, save it with “Create PDF Compatible File” ticked." : "Something in the file tripped me up: " + esc(err.message);
+    return openModal(`<h3>Couldn’t read it</h3><p>${why}</p>${actions("OK", { cancel: "" })}`);
+  }
+  if ((model?.id) !== wasOpen) return closeWith?.(null);
+  if (!doc.concepts.length) return openModal(`<h3>No moodboard found</h3><p>I looked through ${plural(doc.pageCount, "page")} and didn’t find one with at least three placed pictures or a “Concept 01” heading, so nothing was changed. If the board is one flat picture, place the images separately in Illustrator and save the PDF again.</p>${actions("OK", { cancel: "" })}`);
+
+  // Always two concepts (or one, when filling a single concept)
+  const want = only == null ? 2 : 1, foundCount = doc.concepts.length;
+  let use = doc.concepts;
+  if (use.length > want) {
+    const thumbs = use.map((c) => c.tiles.slice(0, 4).map((b) => URL.createObjectURL(b)));
+    const rec = use.findIndex((c) => c.recommended);
+    const pre = want === 1 ? [0] : rec > 1 ? [0, rec] : [0, 1];
+    const pick = openModal(`<h3>Pick ${want === 1 ? "one" : "two"}</h3><p>Your PDF has ${use.length} concepts. Which ${want === 1 ? "one goes" : "two go"} to the client?</p><div class="picks">${use.map((c, i) => `<label class="pick"><input type="checkbox" value="${i}" ${pre.includes(i) ? "checked" : ""}/><span>${esc(c.name || "Page " + c.page)}${c.recommended ? " ★" : ""}</span><span class="th">${thumbs[i].map((u) => `<i style="background-image:url('${u}')"></i>`).join("")}</span></label>`).join("")}</div>${actions("Use " + (want === 1 ? "this one" : "these two"))}`);
+    const boxes = [...$("#modal").querySelectorAll(".pick input")];
+    let order = [...pre];
+    boxes.forEach((b, i) => (b.onchange = () => { order = order.filter((x) => x !== i); if (b.checked) order.push(i); while (order.length > want) boxes[order.shift()].checked = false; $("#modal [data-m=ok]").disabled = order.length !== want; }));
+    const ok = await pick;
+    thumbs.flat().forEach((u) => URL.revokeObjectURL(u));
+    if (!ok) return toast("Nothing was changed.");
+    use = order.sort((a, b) => a - b).map((i) => doc.concepts[i]);
+  }
+
+  const isNew = !model;
+  if (isNew) { model = blankBoard({ brand: titleCase(doc.meta.brand) || "" }); last = snap(); undoStack = []; redoStack = []; }
+  const found = applyPdf(doc, use, only, foundCount);
+  closeWith?.(null);
+  if (isNew) openBoard(model, true); else redraw();
+  save();
+  const empty = model.concepts.reduce((n, c) => n + c.tiles.filter((t) => !t).length, 0);
+  if (empty) found.miss.push(`${plural(empty, "box")} still empty`.replace("boxs", "boxes"));
+  const r = await openModal(`<h3>Your board is in</h3><ul class="found">${found.got.map((t) => `<li>${t}</li>`).join("")}${[...found.miss, ...doc.notes.map(esc)].map((t) => `<li class="miss">${t}</li>`).join("")}</ul><p>The client’s page is updating now. Have a quick look before you send it.</p><div class="actions"><button class="btn" data-m="ok">Keep editing</button><button class="btn primary" data-m="link">Get client link</button></div>`);
+  if (r?.act === "link") clientLink(model);
+}
+
+// Puts what was found into the board. Anything the PDF doesn't have stays as it was.
+function applyPdf(doc, use, only, foundCount) {
+  const got = [], miss = [], m = model;
+  // The words were written for all the concepts in the file: "three directions" becomes "two"
+  const two = (t) => (foundCount > 2 ? t.replace(/\bthree\b/g, "two").replace(/\bThree\b/g, "Two") : t);
+  use.forEach((c, n) => {
+    const i = only ?? n, old = m.concepts[i], next = { ...old };
+    const size = [8, 11, 14].find((s) => s >= c.tiles.length) || 14;
+    if (c.tiles.length) next.tiles = Array.from({ length: size }, (_, k) => (c.tiles[k] ? addBlob(c.tiles[k]) : null));
+    if (c.colors.length) next.palette = [...c.colors];
+    if (c.traits.length) next.traits = c.traits.slice(0, 6).map((t, k) => ({ label: t.label || TRAITS[k] || "", value: t.value }));
+    for (const k of ["name", "desc", "short", "position"]) if (c[k]) next[k] = c[k];
+    if (c.name && c.name !== old.name) for (const k of ["short", "position", "desc"]) if (!c[k]) next[k] = "";
+    if (only == null) next.recommended = c.recommended;
+    m.concepts[i] = next;
+    got.push(`<span><b style="font-weight:500">Concept 0${i + 1}: ${esc(next.name || "no name yet")}</b><br>${plural(c.tiles.length, "picture")}, ${plural(c.colors.length, "colour")}${c.colorsGuessed ? " (picked from the pictures)" : ""}, ${plural(c.traits.length, "slider")}</span>`);
+    if (!c.name) miss.push(`Concept 0${i + 1} needs a name`);
+  });
+  if (only != null) return { got, miss };
+  if (use.length === 1) miss.push("Only one concept in the PDF, so Concept 02 is as it was");
+  const M = doc.meta;
+  if (M.brand) m.client.brand = titleCase(M.brand); if (M.person) m.client.person = titleCase(M.person); if (M.role) m.client.role = titleCase(M.role);
+  if (M.version) m.version = M.version; if (M.year) m.year = M.year;
+  if (M.brand || M.person) got.push(`Client: ${esc([m.client.brand, m.client.person].filter(Boolean).join(", "))}`);
+  const halves = (t) => { const w = t.split(" "); return w.length > 1 && !t.includes("|") ? `${w.slice(0, -1).join(" ")} | ${w.at(-1)}` : t; };
+  const words = [];
+  if (doc.cover?.title) m.cover.title = halves(doc.cover.title);
+  if (doc.overview?.text) { m.overview.text = two(doc.overview.text); words.push("overview"); }
+  if (doc.learned.length) { m.learned = doc.learned; words.push("what we learned"); }
+  if (doc.framework?.text) { m.framework.text = two(doc.framework.text); words.push("framework"); }
+  if (doc.recommended?.text) {
+    if (m.concepts.some((c) => c.recommended)) { m.recommended.text = doc.recommended.text; words.push("recommended direction"); }
+    else miss.push("The recommended concept isn’t one of the two you picked, so I left that text out");
+  }
+  if (doc.thanks?.title) { m.thanks = { title: halves(doc.thanks.title), text: doc.thanks.text || "" }; words.push("thank you"); }
+  if (words.length) got.push("Text: " + words.join(", "));
+  if (!m.client.brand) miss.push("The client’s brand name wasn’t in the PDF");
+  return { got, miss };
+}
+
+/* ============================================================
+   CLIENT LINK, BUTTONS
+   ============================================================ */
+async function clientLink(b) {
+  const url = `${SITE_URL}moodboard.html?b=${b.id}`;
+  const empty = b.concepts.reduce((n, c) => n + c.tiles.filter((t) => !t).length, 0);
+  if (b === model) save();
+  const r = await openModal(`<h3>Client link</h3><p>Send this to ${esc(b.client?.person || "your client")}. Edits you make later show up on the same link.</p>${empty ? `<p><b style="font-weight:500;color:var(--ink)">Heads up:</b> ${empty === 1 ? "1 box is" : empty + " boxes are"} still empty.</p>` : ""}<div class="linkbox"><input class="in" readonly value="${esc(url)}" aria-label="Client link" /></div><div class="actions"><button class="btn" data-m="open">↗ Open it</button><button class="btn primary" data-m="ok">Copy link</button></div>`);
+  if (r?.act === "open") open(url, "_blank", "noopener");
+  if (r?.act === "ok") {
+    try { await navigator.clipboard.writeText(url); if (b === model && (dirty() || saving)) { toast("Link copied. Finishing the upload…"); await save(); if (!dirty()) toast("Link copied and everything’s saved ✦"); } else toast("Link copied ✦"); }
+    catch { prompt("Copy the link:", url); }
+  }
+}
+const at = (s) => s.split(".").map(Number);
+const ACT = {
+  goHome, undo: () => step(undoStack, redoStack), redo: () => step(redoStack, undoStack),
+  pickPdf: (d) => { pdfFor = d.concept ? +d.concept : null; $("#pdfIn").click(); },
+  open: (d) => { const b = boards.find((x) => x.id === d.id); if (b) openBoard(b); },
+  link: (d) => clientLink(d.id ? boards.find((x) => x.id === d.id) : model),
+  new: async () => {
+    const r = await openModal(`<h3>New moodboard</h3><p>Starts with your usual structure and empty boxes.</p>${field("brand", "Client’s brand", "", "AL Ventuno")}${field("person", "Prepared for (optional)", "", "Matteo Tomasi")}${field("role", "Their role (optional)", "", "General Manager")}${actions("Create")}`);
+    if (r) openBoard(blankBoard({ brand: r.brand, person: r.person, role: r.role }), true);
+  },
+  copy: async (d) => {
+    const b = boards.find((x) => x.id === d.id); if (!b) return;
+    openBoard({ ...b, id: newId(b.client.brand), client: { ...b.client, brand: `${b.client.brand || "Untitled"} copy` } }, true);
+  },
+  delete: async (d) => {
+    const b = boards.find((x) => x.id === d.id);
+    if (!b || !(await openModal(`<h3>Delete ${esc(b.client?.brand || "this moodboard")}?</h3><p>The client’s link stops working and the pictures are gone for good.</p>${actions("Delete", { danger: true })}`))) return;
+    try { await api(`?id=${b.id}`, { method: "DELETE" }); boards = boards.filter((x) => x !== b); renderHome(); toast("Moodboard deleted"); } catch (err) { toast("Couldn’t delete: " + err.message, true); }
+  },
+  clearTile: (d) => { const [i, k] = at(d.tile); model.concepts[i].tiles[k] = null; redraw(); },
+  emptyTiles: (d) => { model.concepts[d.i].tiles.fill(null); redraw(); },
+  addRow: (d) => { model.concepts[d.i].tiles.push(null, null, null); redraw(); },
+  dropRow: (d) => { model.concepts[d.i].tiles.splice(-3); redraw(); },
+  addColor: (d) => { model.concepts[d.i].palette.push(null); redraw(); },
+  dropColor: (d) => { const [i, k] = at(d.at); model.concepts[i].palette.splice(k, 1); redraw(); },
+  addTrait: (d) => { model.concepts[d.i].traits.push({ label: "", value: 50 }); redraw(); },
+  dropTrait: (d) => { const [i, k] = at(d.at); model.concepts[i].traits.splice(k, 1); redraw(); },
+  swap: () => { model.concepts.reverse(); redraw(); },
+  pullColors: async (d) => {
+    try {
+      const { mainColors } = await import("./assets/moodboard-pdf.js");
+      const id = model.id, c = model.concepts[d.i];
+      const imgs = await Promise.all(c.tiles.filter(Boolean).map(async (t) => createImageBitmap(blobs.get(t) || await (await fetch(pic(t))).blob())));
+      if (model?.id !== id) return;
+      model.concepts[d.i].palette = mainColors(imgs); redraw();
+    } catch { toast("Couldn’t read the pictures. Try again.", true); }
+  },
+  pvDesktop: () => pvMode(false), pvPhone: () => pvMode(true),
+  openPreview: () => { document.body.classList.add("show-preview"); fitPreview(); }, closePreview: () => document.body.classList.remove("show-preview"),
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (b) return ACT[b.dataset.act]?.(b.dataset);
+  const t = e.target.closest("[data-tile]"); if (t) { target = at(t.dataset.tile); $("#picIn").click(); }
+});
+document.addEventListener("keydown", (e) => {
+  const t = e.target.matches?.("[data-tile]") && e.target;
+  if (t && t.matches(".tile") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); target = at(t.dataset.tile); $("#picIn").click(); }
+  if (t && t.matches(".full") && (e.key === "Delete" || e.key === "Backspace")) ACT.clearTile(t.dataset);
+  if (model && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? ACT.redo() : ACT.undo(); }
+});
+
+/* ============================================================
+   PREVIEW: the real client page, scaled so "Desktop" looks like a desktop
+   ============================================================ */
+const pv = $("#pv");
+let pvReady = false, phone = false, pvTimer;
+addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.type === "mb-ready") { pvReady = true; sendPreview(); } });
+const sendPreview = () => { if (pvReady && model) pv.contentWindow.postMessage({ type: "mb-preview", board: model }, location.origin); };
+function preview() { clearTimeout(pvTimer); pvTimer = setTimeout(sendPreview, 200); }
+function fitPreview() {
+  const box = $("#pvBody").getBoundingClientRect(); if (!box.width) return;
+  const w = phone ? 390 : 1280, k = Math.min(1, box.width / w);
+  Object.assign(pv.style, { width: w + "px", height: box.height / k + "px", transform: `scale(${k})`, transformOrigin: "0 0", left: Math.max(0, (box.width - w * k) / 2) + "px", transition: "none" });
+}
+function pvMode(p) { phone = p; $("#pvD").classList.toggle("on", !p); $("#pvP").classList.toggle("on", p); fitPreview(); }
+new ResizeObserver(fitPreview).observe($("#pvBody"));
+pv.src = SITE_URL + "moodboard.html?preview=1";
+
+/* ============================================================
+   START
+   ============================================================ */
+(async () => {
+  if (!token) await askToken();
+  ["undoBtn", "redoBtn"].forEach((id) => ($("#" + id).hidden = true));
+  try { boards = (await api("?list=1")).boards; status(""); } catch (err) {
+    status("Offline", "err");
+    $("#homeView").innerHTML = `<div class="page"><div class="card stack" style="justify-items:start"><h3>Couldn’t load</h3><p class="hint">${esc(err.message)}</p><button class="btn primary" onclick="location.reload()">Try again</button></div></div>`; return;
+  }
+  renderHome();
+  const want = boards.find((b) => b.id === new URLSearchParams(location.search).get("b"));
+  if (want) openBoard(want); else setView(false);
+})();
+</script>
+</body>
+</html>

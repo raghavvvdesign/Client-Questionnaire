@@ -1,4 +1,22 @@
-# Brand Questionnaire
+# Raghavvv studio tools
+
+Open [`/studio.html`](https://raghavvvdesign.github.io/Client-Questionnaire/studio.html): the home of both tools.
+- **Questionnaire builder** (`builder.html`): makes the forms clients fill in (`index.html`). Details below.
+- **Moodboard builder** (`moodboard-builder.html`): makes the creative direction page clients look at (`moodboard.html?b=<id>`).
+
+## Moodboard builder
+
+Every board has two concepts, each with a 3×3 grid (8 picture boxes around the palette), a name, a description and sliders, plus the cover, overview, what we learned, framework, recommended direction and thank you. New boards start with every box empty.
+
+**Upload PDF** reads a PDF saved from Illustrator and fills the board. It runs in the browser (`assets/moodboard-pdf.js`, using pdf.js in `vendor/pdfjs`), with no AI service or cost. It works from live text, placed images and shapes:
+- A page is a concept if it has a “Concept 01” style heading or at least three placed pictures.
+- Each picture is cut out exactly as it looks on the artboard, crop and overlays included. Swatches are the set of same-size shapes in different colours; without any, the main colours of the pictures are used.
+- A slider is a long line with a dot on it and a label above.
+- Three or more concepts in the file: it asks which two to use. Outlined text can’t be read.
+
+Boards and pictures are saved in the private Vercel Blob store through `api/moodboards.js` (`moodboards/boards/<id>.json`, `moodboards/img/<id>/…`). Editing needs the same GitHub key as the questionnaire builder. Anyone with a board’s link can view it; the end of the link is random so it can’t be guessed.
+
+## Questionnaires
 
 **Edit questionnaires visually:** open [`/builder.html`](https://raghavvvdesign.github.io/Client-Questionnaire/builder.html).
 Add, rename, reorder and delete sections and questions, pick field types, toggle required, drop in section templates, make one questionnaire per client and copy their link.
