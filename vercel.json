@@ -1,4 +1,57 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null
+  "framework": null,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "raghavvv-studio.vercel.app"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "client"
+        },
+        {
+          "type": "query",
+          "key": "preview"
+        },
+        {
+          "type": "query",
+          "key": "name"
+        },
+        {
+          "type": "query",
+          "key": "brand"
+        }
+      ],
+      "destination": "/studio",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/studio",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/questionnaires",
+      "destination": "/builder.html"
+    },
+    {
+      "source": "/moodboards",
+      "destination": "/moodboard-builder.html"
+    },
+    {
+      "source": "/moodboard",
+      "destination": "/moodboard.html"
+    },
+    {
+      "source": "/form",
+      "destination": "/index.html"
+    }
+  ]
 }

@@ -303,6 +303,7 @@
     .modal h3 { font-size: 36px; }
   }
 </style>
+<script src="assets/address.js"></script>
 </head>
 <body>
 
@@ -1448,7 +1449,7 @@ function liveLink(name = "", brand = "") {
   if (name) p.set("name", name);
   if (brand) p.set("brand", brand);
   const qs = p.toString();
-  return SITE_URL + (qs ? "?" + qs : "");
+  return SITE_URL + (SHORT ? "form" : "") + (qs ? "?" + qs : "");
 }
 function clientLink() {
   const m = openModal(`

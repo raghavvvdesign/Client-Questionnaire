@@ -64,6 +64,7 @@
   @media (max-width: 1280px) and (min-width: 1101px) { .cbody { grid-template-columns: 1fr; } .cbody .tiles { max-width: 420px; } }
   @media (max-width: 700px) { .cbody, .grid2, .grid4 { grid-template-columns: 1fr; } .pdf b { font-size: 30px; } .subbar { flex-wrap: nowrap; } .toolnav { padding: 7px 10px; } .in, .ta { font-size: 16px; } .pick .th i:nth-child(n+3) { display: none; } }
 </style>
+<script src="assets/address.js"></script>
 </head>
 <body>
 <header class="bar">
@@ -507,7 +508,7 @@ function applyPdf(doc, use, only, foundCount) {
    CLIENT LINK, BUTTONS
    ============================================================ */
 async function clientLink(b) {
-  const url = `${SITE_URL}moodboard.html?b=${b.id}`;
+  const url = `${SITE_URL}${pagePath("moodboard.html")}?b=${b.id}`;
   const empty = b.concepts.reduce((n, c) => n + c.tiles.filter((t) => !t).length, 0);
   if (b === model) save();
   const r = await openModal(`<h3>Client link</h3><p>Send this to ${esc(b.client?.person || "your client")}. Edits you make later show up on the same link.</p>${empty ? `<p><b style="font-weight:500;color:var(--ink)">Heads up:</b> ${empty === 1 ? "1 box is" : empty + " boxes are"} still empty.</p>` : ""}<div class="linkbox"><input class="in" readonly value="${esc(url)}" aria-label="Client link" /></div><div class="actions"><button class="btn" data-m="open">↗ Open it</button><button class="btn primary" data-m="ok">Copy link</button></div>`);
