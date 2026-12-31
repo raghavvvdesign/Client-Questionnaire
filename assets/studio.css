@@ -131,6 +131,8 @@ body:not(.view-edit) .fab { display: none !important; }
 .modal p { color: var(--muted); font-size: 15px; line-height: 1.5; }
 .modal .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
 .btn { border-radius: 999px; padding: 12px 22px; font-weight: 500; font-size: 15px; background: var(--mist); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; }
+a.btn[aria-disabled] { opacity: .5; cursor: default; }
 .btn.primary { background: var(--ink); color: var(--white); }
 .btn.primary:hover { background: var(--pink); }
 .btn.danger { background: #B3261E; color: var(--white); }

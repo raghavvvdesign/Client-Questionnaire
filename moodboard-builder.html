@@ -149,7 +149,7 @@ function openModal(html, { locked = false } = {}) {
   return new Promise((done) => {
     closeWith = (v) => { closeWith = null; $("#modalWrap").classList.remove("open"); done(v); };
     const read = () => Object.fromEntries([...m.querySelectorAll("input[name]")].filter((i) => i.type !== "checkbox").map((i) => [i.name, i.value.trim()]));
-    m.onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) closeWith?.(b.dataset.m === "cancel" ? null : { act: b.dataset.m, ...read() }); };
+    m.onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !b.hasAttribute("aria-disabled")) closeWith?.(b.dataset.m === "cancel" ? null : { act: b.dataset.m, ...read() }); };
     $("#modalWrap").onkeydown = (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") m.querySelector('[data-m="ok"]')?.click(); if (e.key === "Escape" && !locked) closeWith?.(null); };
     $("#modalWrap").onmousedown = (e) => { if (e.target.id === "modalWrap" && !locked) closeWith?.(null); };
   });
@@ -510,9 +510,12 @@ function applyPdf(doc, use, only, foundCount) {
 async function clientLink(b) {
   const url = `${SITE_URL}${pagePath("moodboard.html")}?b=${b.id}`;
   const empty = b.concepts.reduce((n, c) => n + c.tiles.filter((t) => !t).length, 0);
-  if (b === model) save();
-  const r = await openModal(`<h3>Client link</h3><p>Send this to ${esc(b.client?.person || "your client")}. Edits you make later show up on the same link.</p>${empty ? `<p><b style="font-weight:500;color:var(--ink)">Heads up:</b> ${empty === 1 ? "1 box is" : empty + " boxes are"} still empty.</p>` : ""}<div class="linkbox"><input class="in" readonly value="${esc(url)}" aria-label="Client link" /></div><div class="actions"><button class="btn" data-m="open">↗ Open it</button><button class="btn primary" data-m="ok">Copy link</button></div>`);
-  if (r?.act === "open") open(url, "_blank", "noopener");
+  // A real link, not window.open: pop-up blockers stop tabs opened by a script.
+  // Until the board is saved the page would say "Not found", so the link waits for that.
+  const wait = b === model && !!(dirty() || saving);
+  const shown = openModal(`<h3>Client link</h3><p>Send this to ${esc(b.client?.person || "your client")}. Edits you make later show up on the same link.</p>${empty ? `<p><b style="font-weight:500;color:var(--ink)">Heads up:</b> ${empty === 1 ? "1 box is" : empty + " boxes are"} still empty.</p>` : ""}<div class="linkbox"><input class="in" readonly value="${esc(url)}" aria-label="Client link" /></div><div class="actions"><a class="btn" id="openIt" data-m="open" target="_blank" rel="noopener" ${wait ? `aria-disabled="true">Saving…` : `href="${esc(url)}">↗ Open it`}</a><button class="btn primary" data-m="ok">Copy link</button></div>`);
+  if (wait) save().then(() => { const a = $("#openIt"); if (!a) return; if (dirty()) return void (a.textContent = "Not saved yet"); a.href = url; a.removeAttribute("aria-disabled"); a.textContent = "↗ Open it"; });
+  const r = await shown;
   if (r?.act === "ok") {
     try { await navigator.clipboard.writeText(url); if (b === model && (dirty() || saving)) { toast("Link copied. Finishing the upload…"); await save(); if (!dirty()) toast("Link copied and everything’s saved ✦"); } else toast("Link copied ✦"); }
     catch { prompt("Copy the link:", url); }
