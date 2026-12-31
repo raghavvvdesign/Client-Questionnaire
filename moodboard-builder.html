@@ -57,6 +57,11 @@
 
   .bar2 { height: 6px; border-radius: 9px; background: var(--mist); overflow: hidden; } .bar2 i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .25s; }
   .found { list-style: none; display: grid; gap: 8px; font-size: 15px; line-height: 1.45; } .found li { display: grid; grid-template-columns: 22px 1fr; } .found li::before { content: "✓"; color: var(--pink); font-weight: 600; } .found li.miss { color: var(--muted); } .found li.miss::before { content: "○"; }
+  .chipbtn.new { background: var(--pink); color: var(--white); } .chipbtn.new:hover { background: var(--ink); }
+  .home-mode #fbBtn { display: none; }
+  .fb { background: var(--mist); border-radius: 18px; padding: 18px 20px; display: grid; gap: 12px; }
+  .fb .fbtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .fb .fbtop .mono { color: var(--muted); }
+  .fb dl { display: grid; gap: 12px; } .fb dt { font-size: 13px; font-weight: 500; color: var(--pink); } .fb dd { font-size: 16px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
   .picks { display: grid; gap: 8px; }
   .pick { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; background: var(--mist); border-radius: 16px; padding: 10px 14px; cursor: pointer; font-weight: 500; } .pick:has(input:checked) { background: var(--ink); color: var(--white); } .pick input { accent-color: var(--pink); width: 18px; height: 18px; }
   .pick .th { display: flex; gap: 3px; } .pick .th i { width: 40px; height: 40px; border-radius: 6px; background: center / cover; }
@@ -79,6 +84,7 @@
 <nav class="subbar home-mode" id="subbar">
   <button class="sb-home" data-act="goHome">← All moodboards</button>
   <span class="sb-name" id="boardName"></span>
+  <button class="chipbtn" data-act="feedback" id="fbBtn"></button>
   <button class="chipbtn dark" data-act="link">🔗 Client link</button>
 </nav>
 <section id="homeView"><div class="loading mono">Loading your moodboards…</div></section>
@@ -281,7 +287,7 @@ function renderHome() {
       return `<div class="fcard"><div class="strip" data-act="open" data-id="${esc(b.id)}">${[0, 1, 2, 3].map((i) => `<span ${full[i] ? `style="background-image:url('${esc(pic(full[i]))}')"` : ""}></span>`).join("")}</div>
         <div class="in-card"><h3 data-act="open" data-id="${esc(b.id)}">${esc(b.client?.brand || "Untitled")}</h3>
         <div class="meta">${b.client?.person ? esc(b.client.person) + " · " : ""}${b.updatedAt ? when(b.updatedAt) : ""}<br><b>${full.length}</b> of ${tiles.length} boxes filled</div>
-        <div class="acts"><button class="chipbtn dark" data-act="open" data-id="${esc(b.id)}">Edit</button><button class="chipbtn" data-act="link" data-id="${esc(b.id)}">🔗 Link</button><button class="chipbtn" data-act="copy" data-id="${esc(b.id)}">⧉ Copy</button><button class="chipbtn danger" data-act="delete" data-id="${esc(b.id)}">Delete</button></div></div></div>`;
+        <div class="acts"><button class="chipbtn dark" data-act="open" data-id="${esc(b.id)}">Edit</button><button class="chipbtn" data-act="link" data-id="${esc(b.id)}">🔗 Link</button>${feedback[b.id] ? `<button class="chipbtn${isNew(b.id) ? " new" : ""}" data-act="feedback" data-id="${esc(b.id)}">${fbLabel(b.id)}</button>` : ""}<button class="chipbtn" data-act="copy" data-id="${esc(b.id)}">⧉ Copy</button><button class="chipbtn danger" data-act="delete" data-id="${esc(b.id)}">Delete</button></div></div></div>`;
     }).join("")}<button class="fcard new" data-act="new">+ New moodboard</button></div></div>`;
 }
 function setView(edit) {
@@ -292,14 +298,14 @@ function setView(edit) {
   history.replaceState(null, "", edit ? `?b=${model.id}` : location.pathname);
   scrollTo(0, 0);
 }
-function openBoard(b, isNew = false) {
+function openBoard(b, fresh = false) {
   // Older or hand-edited boards may miss a part: fill it from the empty template
   const base = blankBoard(b.client);
   model = JSON.parse(JSON.stringify({ ...base, ...b })); delete model.updatedAt;
   model.concepts = [0, 1].map((i) => ({ ...blankConcept(), ...(model.concepts[i] || {}) }));
-  undoStack = []; redoStack = []; last = snap(); savedSnap = isNew ? "" : last; saveErr = "";
+  undoStack = []; redoStack = []; last = snap(); savedSnap = fresh ? "" : last; saveErr = "";
   $("#boardName").textContent = model.client.brand || "Untitled";
-  setView(true); renderEditor(); refreshStatus(); preview(); queueSave(300);
+  setView(true); feedbackButton(); renderEditor(); refreshStatus(); preview(); queueSave(300);
 }
 async function goHome() {
   if (dirty() || saving) { await save(); if (dirty() && !confirm("The last changes aren’t saved yet. Leave anyway?")) return; }
@@ -521,11 +527,35 @@ async function clientLink(b) {
     catch { prompt("Copy the link:", url); }
   }
 }
+/* What the client wrote at the bottom of their page. "New" = arrived since you last looked on this device */
+let feedback = {};
+const seen = () => { try { return JSON.parse(localStorage.getItem("mb-feedback-seen")) || {}; } catch { return {}; } };
+const markSeen = (id, n) => localStorage.setItem("mb-feedback-seen", JSON.stringify({ ...seen(), [id]: n }));
+const isNew = (id) => (feedback[id] || 0) > (seen()[id] || 0);
+const fbLabel = (id) => (feedback[id] ? `💬 Feedback (${feedback[id]})${isNew(id) ? " · new" : ""}` : "💬 Feedback");
+function feedbackButton() { const b = $("#fbBtn"); if (!model) return; b.textContent = fbLabel(model.id); b.classList.toggle("new", isNew(model.id)); }
+async function showFeedback(b) {
+  const title = `<h3>${esc(b.client?.brand || "Client")} feedback</h3>`;
+  let done = openModal(`${title}<p>Loading…</p>`), list;
+  try { list = (await api(`?feedback=${b.id}`)).feedback; } catch (err) { closeWith?.(null); return toast("Couldn’t load the feedback: " + err.message, true); }
+  if (!closeWith) return; // closed while it was loading
+  const refresh = () => { feedback[b.id] = list.length; markSeen(b.id, list.length); feedbackButton(); if (!model) renderHome(); };
+  refresh();
+  const part = (label, v) => (v ? `<div><dt>${label}</dt><dd>${esc(v)}</dd></div>` : "");
+  while (true) {
+    done = openModal(`${title}${list.length ? list.map((f, i) => `<div class="fb"><div class="fbtop"><span class="mono">${new Date(f.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span><button class="link" data-m="del${i}">Delete</button></div><dl>${part("Feels right", f.pick)}${part("Keep", f.keep)}${part("Change", f.change)}</dl></div>`).join("") : `<p>Nothing yet. When ${esc(b.client?.person || "your client")} writes in the box at the bottom of the moodboard, it shows up here and in your inbox.</p>`}${actions("Done", { cancel: "" })}`);
+    const r = await done, i = /^del(\d+)$/.exec(r?.act || "")?.[1];
+    if (i == null) return;
+    if (!confirm("Delete this feedback?")) continue;
+    try { await api(`?feedback=${encodeURIComponent(list[i].key)}`, { method: "DELETE" }); list.splice(i, 1); refresh(); } catch (err) { toast("Couldn’t delete: " + err.message, true); }
+  }
+}
 const at = (s) => s.split(".").map(Number);
 const ACT = {
   goHome, undo: () => step(undoStack, redoStack), redo: () => step(redoStack, undoStack),
   pickPdf: (d) => { pdfFor = d.concept ? +d.concept : null; $("#pdfIn").click(); },
   open: (d) => { const b = boards.find((x) => x.id === d.id); if (b) openBoard(b); },
+  feedback: (d) => showFeedback(d.id ? boards.find((x) => x.id === d.id) : model),
   link: (d) => clientLink(d.id ? boards.find((x) => x.id === d.id) : model),
   new: async () => {
     const r = await openModal(`<h3>New moodboard</h3><p>Starts with your usual structure and empty boxes.</p>${field("brand", "Client’s brand", "", "AL Ventuno")}${field("person", "Prepared for (optional)", "", "Matteo Tomasi")}${field("role", "Their role (optional)", "", "General Manager")}${actions("Create")}`);
@@ -537,7 +567,7 @@ const ACT = {
   },
   delete: async (d) => {
     const b = boards.find((x) => x.id === d.id);
-    if (!b || !(await openModal(`<h3>Delete ${esc(b.client?.brand || "this moodboard")}?</h3><p>The client’s link stops working and the pictures are gone for good.</p>${actions("Delete", { danger: true })}`))) return;
+    if (!b || !(await openModal(`<h3>Delete ${esc(b.client?.brand || "this moodboard")}?</h3><p>The client’s link stops working, and the pictures and feedback are gone for good.</p>${actions("Delete", { danger: true })}`))) return;
     try { await api(`?id=${b.id}`, { method: "DELETE" }); boards = boards.filter((x) => x !== b); renderHome(); toast("Moodboard deleted"); } catch (err) { toast("Couldn’t delete: " + err.message, true); }
   },
   clearTile: (d) => { const [i, k] = at(d.tile); model.concepts[i].tiles[k] = null; redraw(); },
@@ -595,7 +625,7 @@ pv.src = SITE_URL + "moodboard.html?preview=1";
 (async () => {
   if (!token) await askToken();
   ["undoBtn", "redoBtn"].forEach((id) => ($("#" + id).hidden = true));
-  try { boards = (await api("?list=1")).boards; status(""); } catch (err) {
+  try { ({ boards, feedback = {} } = await api("?list=1")); status(""); } catch (err) {
     status("Offline", "err");
     $("#homeView").innerHTML = `<div class="page"><div class="card stack" style="justify-items:start"><h3>Couldn’t load</h3><p class="hint">${esc(err.message)}</p><button class="btn primary" onclick="location.reload()">Try again</button></div></div>`; return;
   }

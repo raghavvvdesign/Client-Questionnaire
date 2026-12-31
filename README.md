@@ -17,6 +17,8 @@ Every board has two concepts, each with a 3×3 grid (8 picture boxes around the 
 
 Boards and pictures are saved in the private Vercel Blob store through `api/moodboards.js` (`moodboards/boards/<id>.json`, `moodboards/img/<id>/…`). Editing needs the same GitHub key as the questionnaire builder. Anyone with a board’s link can view it; the end of the link is random so it can’t be guessed.
 
+The client can leave feedback at the bottom of their page (which direction, what to keep, what to change). It is emailed through Web3Forms and saved as `moodboards/feedback/<id>/…json`; the builder shows it under **Feedback** on the board.
+
 ## Questionnaires
 
 **Edit questionnaires visually:** open [`/builder.html`](https://raghavvvdesign.github.io/Client-Questionnaire/builder.html).

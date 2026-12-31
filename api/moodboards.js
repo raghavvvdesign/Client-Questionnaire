@@ -1,21 +1,25 @@
 // Moodboards. Stored in the same private Blob store as the responses:
 //   moodboards/boards/<id>.json      the board
 //   moodboards/img/<id>/<name>.jpg   its pictures
+//   moodboards/feedback/<id>/<time>-<random>.json   what the client said
 // Public (the id has a random part, so only people with the link can find a board):
 //   GET    /api/moodboards?id=<id>               -> { board }
 //   GET    /api/moodboards?img=<id>/<name>.jpg   -> the picture
+//   POST   /api/moodboards?feedback=<id> { pick, keep, change } -> the client's feedback on a board
 // Owner only (builder's GitHub key):
-//   GET    /api/moodboards?list=1                -> { boards: [...] } newest first
+//   GET    /api/moodboards?list=1                -> { boards: [...], feedback: { id: count } } newest first
+//   GET    /api/moodboards?feedback=<id>         -> { feedback: [...] } newest first
+//   DELETE /api/moodboards?feedback=<id>/<name>  -> delete one
 //   POST   /api/moodboards?upload=<id>           -> body = the picture (application/octet-stream) -> { img }
 //   POST   /api/moodboards { board }             -> save
 //   DELETE /api/moodboards?id=<id>               -> delete the board and the pictures no other board uses
 import { list, get, put, del } from "@vercel/blob";
 import { cors, isOwner } from "../lib/shared.js";
 
-const BOARDS = "moodboards/boards/", IMGS = "moodboards/img/";
+const BOARDS = "moodboards/boards/", IMGS = "moodboards/img/", FEEDBACK = "moodboards/feedback/";
 const ID = /^[a-z0-9][a-z0-9-]{2,59}$/;
 const IMG = /^[a-z0-9][a-z0-9-]{2,59}\/[a-z0-9]{6,40}\.(jpg|png|webp)$/;
-const MAX_IMG = 4 * 1024 * 1024, MAX_BOARD = 200_000;
+const MAX_IMG = 4 * 1024 * 1024, MAX_BOARD = 200_000, MAX_FEEDBACK = 100; // per board, so a stranger with the link can't fill the store
 
 async function rawBody(req, max) {
   if (Buffer.isBuffer(req.body)) { if (req.body.length > max) throw new Error("Too large"); return req.body; }
@@ -74,12 +78,37 @@ export default async function handler(req, res) {
       return board ? res.json({ ok: true, board }) : fail(404, "Moodboard not found");
     }
 
+    if (req.method === "POST" && req.query.feedback) {
+      const id = String(req.query.feedback);
+      if (!ID.test(id)) return fail(400, "Bad moodboard id");
+      const body = JSON.parse((await rawBody(req, 40_000)).toString("utf8") || "{}");
+      if (body.website) return res.json({ ok: true }); // hidden field only bots fill in
+      const text = (v, max) => String(v ?? "").trim().slice(0, max);
+      const entry = { at: new Date().toISOString(), pick: text(body.pick, 200), keep: text(body.keep, 4000), change: text(body.change, 4000) };
+      if (!entry.pick && !entry.keep && !entry.change) return fail(400, "Nothing to send");
+      const [board, had] = await Promise.all([readBoard(`${BOARDS}${id}.json`).catch(() => null), listAll(`${FEEDBACK}${id}/`)]);
+      if (!board) return fail(404, "Moodboard not found");
+      if (had.length >= MAX_FEEDBACK) return fail(429, "Too much feedback on this one");
+      await put(`${FEEDBACK}${id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.json`, JSON.stringify(entry), { access: "private", contentType: "application/json", addRandomSuffix: false });
+      return res.json({ ok: true });
+    }
+
     if (!(await isOwner(req))) return fail(401, "Not logged in");
 
+    if (req.method === "GET" && req.query.feedback) {
+      const id = String(req.query.feedback);
+      if (!ID.test(id)) return fail(400, "Bad moodboard id");
+      const blobs = (await listAll(`${FEEDBACK}${id}/`)).sort((a, b) => (a.pathname < b.pathname ? 1 : -1));
+      const feedback = (await Promise.all(blobs.map(async (b) => { const f = await readBoard(b.pathname).catch(() => null); return f && { ...f, key: b.pathname.slice(FEEDBACK.length) }; }))).filter(Boolean);
+      return res.json({ ok: true, feedback });
+    }
+
     if (req.method === "GET") {
-      const boards = await allBoards();
+      const [boards, notes] = await Promise.all([allBoards(), listAll(FEEDBACK)]);
+      const feedback = {};
+      for (const n of notes) { const id = n.pathname.slice(FEEDBACK.length).split("/")[0]; feedback[id] = (feedback[id] || 0) + 1; }
       boards.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-      return res.json({ ok: true, boards });
+      return res.json({ ok: true, boards, feedback });
     }
 
     if (req.method === "POST" && req.query.upload) {
@@ -103,13 +132,21 @@ export default async function handler(req, res) {
       return res.json({ ok: true, updatedAt: board.updatedAt });
     }
 
+    if (req.method === "DELETE" && req.query.feedback) {
+      const key = String(req.query.feedback);
+      if (!/^[a-z0-9][a-z0-9-]{2,59}\/[\w-]+\.json$/.test(key)) return fail(400, "Bad path");
+      await del(FEEDBACK + key);
+      return res.json({ ok: true });
+    }
+
     if (req.method === "DELETE") {
       const id = String(req.query.id || "");
       if (!ID.test(id)) return fail(400, "Bad moodboard id");
       // A copied board shares pictures with the original, so keep those
       const used = new Set((await allBoards()).filter((b) => b.id !== id).flatMap(picturesOf));
       const pics = (await listAll(`${IMGS}${id}/`)).map((b) => b.pathname).filter((p) => !used.has(p.slice(IMGS.length)));
-      await del([`${BOARDS}${id}.json`, ...pics]);
+      const notes = (await listAll(`${FEEDBACK}${id}/`)).map((b) => b.pathname);
+      await del([`${BOARDS}${id}.json`, ...pics, ...notes]);
       return res.json({ ok: true });
     }
     fail(405, "Method not allowed");
